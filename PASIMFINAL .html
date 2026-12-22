@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCore Secondary SIMS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --app-font: 'Inter', system-ui, sans-serif;
+            --app-font-size: 14px;
+        }
+        html, body {
+            font-family: var(--app-font);
+            font-size: var(--app-font-size);
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .btn-primary {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+        .text-accent { color: var(--accent); }
+        .bg-accent { background-color: var(--accent); }
+        .border-accent { border-color: var(--accent); }
+        .nav-active {
+            background-color: var(--accent);
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.35);
+        }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; }
+            .print-area { box-shadow: none !important; border: none !important; }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+
+    <!-- ==================== LOGIN PORTAL ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-4">
+        <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 bg-white rounded-3xl shadow-2xl overflow-hidden fade-in">
+            <!-- Brand Panel -->
+            <div class="p-8 md:p-10 bg-slate-900 text-white flex flex-col justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div id="login-logo-box" class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-xl overflow-hidden shadow-lg">EC</div>
+                        <div>
+                            <h1 id="login-school-name" class="text-xl font-bold leading-tight">EduCore Secondary</h1>
+                            <p id="login-school-motto" class="text-xs text-blue-300">Excellence in Knowledge &amp; Character</p>
+                        </div>
+                    </div>
+                    <h2 id="login-headline" class="text-2xl md:text-3xl font-bold mb-3 leading-snug">Complete Student Information Management System</h2>
+                    <p id="login-description" class="text-sm text-slate-300 leading-relaxed">Manage admissions, academics, attendance, master grade sheets, rankings, report cards, finances, ID cards with QR codes, and role-based communication—all in one place.</p>
+                </div>
+                <div class="relative z-10 mt-8 pt-6 border-t border-slate-700/70 text-xs text-slate-400 flex flex-wrap gap-3">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-800">8 Role Accounts</span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-800">QR Documents</span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-800">Hosting Ready</span>
+                </div>
+            </div>
+
+            <!-- Auth Forms Panel -->
+            <div class="p-6 md:p-10 flex flex-col justify-center">
+                <div class="flex gap-2 p-1 bg-slate-100 rounded-xl mb-6">
+                    <button onclick="App.switchAuthTab('login')" id="tab-auth-login" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-slate-900 transition">Sign In</button>
+                    <button onclick="App.switchAuthTab('setup')" id="tab-auth-setup" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">Create Super Admin</button>
+                </div>
+
+                <!-- Sign In Form -->
+                <form id="form-login" onsubmit="App.handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email / Username</label>
+                        <input id="login-email" type="text" required placeholder="admin@educore.edu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                        <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    </div>
+                    <p id="login-error" class="text-xs text-red-600 font-medium hidden"></p>
+                    <button type="submit" class="w-full py-2.5 rounded-xl btn-primary font-semibold text-sm shadow-md transition">Sign In to Portal</button>
+                </form>
+
+                <!-- First-Access Super Admin Setup Form -->
+                <form id="form-setup-admin" onsubmit="App.handleCreateSuperAdmin(event)" class="space-y-3 hidden">
+                    <p class="text-xs text-slate-500 bg-blue-50 border border-blue-100 rounded-xl p-2.5">Create your personal <b>Super Administrator</b> login details for first access.</p>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                        <input id="sa-name" type="text" required placeholder="e.g. Dr. James Kollie" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email / Username</label>
+                        <input id="sa-email" type="email" required placeholder="superadmin@school.edu" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                        <input id="sa-password" type="password" required minlength="4" placeholder="Choose a strong password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl btn-primary font-semibold text-sm shadow-md transition">Create & Sign In</button>
+                </form>
+
+                <!-- Demo Quick-Fill Accounts -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <button type="button" onclick="document.getElementById('demo-accounts-list').classList.toggle('hidden')" class="w-full flex items-center justify-between text-xs font-semibold text-slate-500 hover:text-slate-800">
+                        <span>Quick Demo Accounts (Click to Fill)</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                    <div id="demo-accounts-list" class="grid grid-cols-2 gap-1.5 mt-3 hidden">
+                        <button type="button" onclick="App.fillDemo('superadmin@educore.edu','admin123')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-[11px] font-medium">Super Admin</button>
+                        <button type="button" onclick="App.fillDemo('admin@educore.edu','admin123')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-[11px] font-medium">School Admin</button>
+                        <button type="button" onclick="App.fillDemo('teacher1@educore.edu','teacher123')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-[11px] font-medium">Teacher (Math)</button>
+                        <button type="button" onclick="App.fillDemo('student1@educore.edu','student123')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-[11px] font-medium">Student</button>
+                        <button type="button" onclick="App.fillDemo('accountant@educore.edu','acc123')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-[11px] font-medium">Accountant</button>
+                        <button type="button" onclick="App.fillDemo('registrar@educore.edu','reg123')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-[11px] font-medium">Registrar</button>
+                        <button type="button" onclick="App.fillDemo('parent1@educore.edu','parent123')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-[11px] font-medium">Parent/Guardian</button>
+                        <button type="button" onclick="App.fillDemo('staff1@educore.edu','staff123')" class="text-left px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-[11px] font-medium">Other Staff</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="App.toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden no-print"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900 text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
+            <!-- School Brand Header -->
+            <div class="p-4 border-b border-slate-800 flex items-center gap-3">
+                <div id="sidebar-logo" class="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-white font-extrabold text-sm shrink-0 overflow-hidden">EC</div>
+                <div class="min-w-0">
+                    <h2 id="sidebar-school-name" class="text-sm font-bold text-white truncate">EduCore Secondary</h2>
+                    <p id="sidebar-session" class="text-[11px] text-slate-400 truncate">2026/2027 • Term 1</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-4 text-xs font-medium"></nav>
+
+            <!-- Logged-in User Footer -->
+            <div class="p-3 border-t border-slate-800 bg-slate-950/60">
+                <div class="flex items-center gap-2.5 mb-2.5">
+                    <div id="user-avatar" class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center font-bold text-xs text-white overflow-hidden shrink-0">SA</div>
+                    <div class="min-w-0">
+                        <p id="user-name" class="text-xs font-bold text-white truncate">User</p>
+                        <p id="user-role" class="text-[10px] text-blue-400 truncate">Super Administrator</p>
+                    </div>
+                </div>
+                <div class="flex gap-1.5">
+                    <button onclick="App.openSwitchRoleModal()" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 font-medium transition">Switch Role</button>
+                    <button onclick="App.logout()" class="py-1.5 px-2.5 rounded-lg bg-red-600/20 hover:bg-red-600 text-[11px] text-red-300 hover:text-white font-medium transition">Exit</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Bar -->
+            <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 md:px-6 py-3 flex items-center justify-between gap-3 no-print">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="App.toggleSidebar()" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h1 id="page-title" class="text-base md:text-lg font-bold text-slate-900 truncate">Dashboard</h1>
+                        <p id="page-subtitle" class="text-[11px] text-slate-500 truncate hidden sm:block">Overview, statistics & student performance analysis</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="teacher-scope-badge" class="hidden px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">Assigned Only</span>
+                    <button onclick="App.navigate('communication')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-600 relative" title="Notices">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span id="notice-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500"></span>
+                    </button>
+                    <button onclick="App.openSwitchRoleModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+                        <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                        <span id="header-role-pill">Role</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Main View -->
+            <main id="main-content" class="flex-1 p-4 md:p-6 max-w-full fade-in"></main>
+        </div>
+    </div>
+
+    <!-- ==================== GLOBAL MODAL ==================== -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print" onclick="if(event.target===this) App.closeModal()">
+        <div id="modal-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto fade-in"></div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 no-print"></div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script>
+    const STORAGE_KEY = 'educore_sims_v5';
+
+    const DEFAULT_DB = () => ({
+        schoolSetup: {
+            name: 'EduCore Secondary School',
+            motto: 'Excellence in Knowledge & Character',
+            address: 'Broad Street, Monrovia, Liberia',
+            phone: '+231 886 000 111',
+            email: 'info@educore.edu',
+            currency: '$',
+            logoUrl: '',
+            logoShape: 'rounded-xl',
+            themeColor: '#2563eb',
+            fontFamily: "'Inter', system-ui, sans-serif",
+            fontSize: 14,
+            loginHeadline: 'Complete Student Information Management System',
+            loginDescription: 'Manage admissions, academics, attendance, master grade sheets, rankings, report cards, finances, ID cards with QR codes, and role-based communication—all in one place.',
+            loginBgStyle: 'from-slate-900 via-blue-950 to-slate-900',
+            signatureCount: 2,
+            printSheetSize: 'A4',
+            signatures: [
+                { role: 'Principal', name: 'Dr. James Kollie', image: '' },
+                { role: 'Registrar', name: 'Ruth Johnson', image: '' },
+                { role: 'Class Teacher', name: 'Samuel Togba', image: '' }
+            ],
+            idCardConfig: {
+                frontTitle: 'Official Student ID Card',
+                validThru: '2027-07-31',
+                accentColor: '#1e3a8a',
+                showLogoFront: true,
+                showPhotoFront: true,
+                showAdmNoFront: true,
+                showClassFront: true,
+                showDobFront: false,
+                backTitle: 'Terms & Verification',
+                backInstructions: 'This card is the property of the school. If found, please return it immediately to the Registrar Office or call the number below.',
+                backEmergency: '+231 886 000 111',
+                showQrBack: true,
+                showLogoBack: true,
+                showSigBack: true
+            },
+            activeSession: '2026/2027',
+            activeTerm: 'Term 1',
+            sessions: ['2025/2026', '2026/2027'],
+            terms: ['Term 1', 'Term 2', 'Term 3'],
+            gradingScale: [
+                { grade: 'A', min: 90, max: 100, gpa: 4.0, remark: 'Excellent', color: '#16a34a' },
+                { grade: 'B', min: 80, max: 89, gpa: 3.0, remark: 'Very Good', color: '#2563eb' },
+                { grade: 'C', min: 70, max: 79, gpa: 2.0, remark: 'Good', color: '#d97706' },
+                { grade: 'F', min: 0, max: 69, gpa: 0.0, remark: 'Below Standard', color: '#dc2626' }
+            ]
+        },
+        rolePermissions: {
+            'Super Administrator': { default: 'full' },
+            'School Administrator': { default: 'full', settings: 'edit' },
+            'Registrar': { dashboard: 'view', admissions: 'full', students: 'full', parents: 'full', teachers: 'view', staff: 'view', academics: 'view', documents: 'full', communication: 'view' },
+            'Teacher': { dashboard: 'view', students: 'view', attendance: 'full', grades: 'full', mastersheet: 'full', timetable: 'view', assignments: 'full', communication: 'view', reportcard: 'view' },
+            'Accountant': { dashboard: 'view', students: 'view', fees: 'full', reports: 'view', communication: 'view' },
+            'Student': { dashboard: 'view', reportcard: 'view', timetable: 'view', assignments: 'view', communication: 'view', documents: 'view' },
+            'Parent/Guardian': { dashboard: 'view', reportcard: 'view', attendance: 'view', fees: 'view', communication: 'view' },
+            'Other Staff': { dashboard: 'view', communication: 'view', timetable: 'view' }
+        },
+        users: [
+            { id: 'u-passion', name: 'Super Admin', email: 'passionmanagementservice@gmail.com', password: 'Pa$$ionMs2025', role: 'Super Administrator', photo: '' },
+            { id: 'u1', name: 'Super Admin', email: 'superadmin@educore.edu', password: 'admin123', role: 'Super Administrator', photo: '' },
+            { id: 'u2', name: 'Grace Mensah', email: 'admin@educore.edu', password: 'admin123', role: 'School Administrator', photo: '' },
+            { id: 'u3', name: 'Samuel Togba', email: 'teacher1@educore.edu', password: 'teacher123', role: 'Teacher', refId: 't1', photo: '' },
+            { id: 'u4', name: 'Mary Kollie', email: 'student1@educore.edu', password: 'student123', role: 'Student', refId: 's1', photo: '' },
+            { id: 'u5', name: 'David Roberts', email: 'accountant@educore.edu', password: 'acc123', role: 'Accountant', photo: '' },
+            { id: 'u6', name: 'Ruth Johnson', email: 'registrar@educore.edu', password: 'reg123', role: 'Registrar', photo: '' },
+            { id: 'u7', name: 'Peter Kollie', email: 'parent1@educore.edu', password: 'parent123', role: 'Parent/Guardian', photo: '' },
+            { id: 'u8', name: 'Joseph Clarke', email: 'staff1@educore.edu', password: 'staff123', role: 'Other Staff', photo: '' }
+        ],
+        classes: [
+            { id: 'c1', name: 'Grade 10 - A', department: 'Science' },
+            { id: 'c2', name: 'Grade 10 - B', department: 'Arts' },
+            { id: 'c3', name: 'Grade 11 - A', department: 'Science' },
+            { id: 'c4', name: 'Grade 12 - A', department: 'Commercial' }
+        ],
+        departments: ['Science', 'Arts', 'Commercial', 'Languages'],
+        subjects: [
+            { id: 'sub1', name: 'Mathematics', code: 'MTH101', credits: 4, department: 'Science' },
+            { id: 'sub2', name: 'English Language', code: 'ENG101', credits: 4, department: 'Languages' },
+            { id: 'sub3', name: 'Physics', code: 'PHY101', credits: 3, department: 'Science' },
+            { id: 'sub4', name: 'Biology', code: 'BIO101', credits: 3, department: 'Science' },
+            { id: 'sub5', name: 'Economics', code: 'ECO101', credits: 3, department: 'Commercial' }
+        ],
+        admissions: [
+            { id: 'a1', name: 'Emmanuel Doe', gender: 'Male', dob: '2010-04-12', address: 'Sinkor, Monrovia', targetClass: 'c1', prevSchool: 'St. Peter Elementary', prevAddress: 'Paynesville', fatherName: 'George Doe', fatherPhone: '+231 886 111 222', motherName: 'Sarah Doe', motherPhone: '+231 886 111 333', email: 'emmanuel.doe@educore.edu', password: 'pass123', status: 'Pending' }
+        ],
+        students: [
+            { id: 's1', admNo: 'EDU-2026-001', name: 'Mary Kollie', gender: 'Female', dob: '2009-08-14', classId: 'c1', address: 'Congo Town', fatherName: 'Peter Kollie', motherName: 'Martha Kollie', phone: '+231 777 100 200', email: 'student1@educore.edu', status: 'Active', photo: '' },
+            { id: 's2', admNo: 'EDU-2026-002', name: 'Daniel Flomo', gender: 'Male', dob: '2009-03-21', classId: 'c1', address: 'Sinkor', fatherName: 'Moses Flomo', motherName: 'Esther Flomo', phone: '+231 777 200 300', email: 'daniel.f@educore.edu', status: 'Active', photo: '' },
+            { id: 's3', admNo: 'EDU-2026-003', name: 'Fatu Kamara', gender: 'Female', dob: '2008-11-05', classId: 'c1', address: 'Old Road', fatherName: 'Abu Kamara', motherName: 'Hawa Kamara', phone: '+231 777 300 400', email: 'fatu.k@educore.edu', status: 'Active', photo: '' },
+            { id: 's4', admNo: 'EDU-2026-004', name: 'Prince Wleh', gender: 'Male', dob: '2008-02-19', classId: 'c2', address: 'Paynesville', fatherName: 'Thomas Wleh', motherName: 'Comfort Wleh', phone: '+231 777 400 500', email: 'prince.w@educore.edu', status: 'Active', photo: '' }
+        ],
+        teachers: [
+            { id: 't1', name: 'Samuel Togba', dob: '1986-05-10', qualification: 'B.Sc Mathematics', phone: '+231 886 500 100', address: 'Sinkor', email: 'teacher1@educore.edu', assignedClasses: ['c1', 'c3'], assignedSubjects: ['sub1', 'sub3'], photo: '' },
+            { id: 't2', name: 'Victoria George', dob: '1989-09-22', qualification: 'M.A English', phone: '+231 886 500 200', address: 'Congo Town', email: 'teacher2@educore.edu', assignedClasses: ['c1', 'c2'], assignedSubjects: ['sub2'], photo: '' }
+        ],
+        staff: [
+            { id: 'st1', name: 'Joseph Clarke', role: 'Librarian', phone: '+231 886 700 100', address: 'Central Monrovia', email: 'staff1@educore.edu', photo: '' }
+        ],
+        attendance: [
+            { id: 'att1', date: new Date().toISOString().slice(0,10), classId: 'c1', studentId: 's1', status: 'Present', note: '' },
+            { id: 'att2', date: new Date().toISOString().slice(0,10), classId: 'c1', studentId: 's2', status: 'Present', note: '' },
+            { id: 'att3', date: new Date().toISOString().slice(0,10), classId: 'c1', studentId: 's3', status: 'Late', note: 'Traffic delay' }
+        ],
+        grades: [
+            { id: 'g1', studentId: 's1', classId: 'c1', subjectId: 'sub1', term: 'Term 1', ca: 27, exam: 65 },
+            { id: 'g2', studentId: 's1', classId: 'c1', subjectId: 'sub2', term: 'Term 1', ca: 26, exam: 60 },
+            { id: 'g3', studentId: 's1', classId: 'c1', subjectId: 'sub3', term: 'Term 1', ca: 25, exam: 59 },
+            { id: 'g4', studentId: 's2', classId: 'c1', subjectId: 'sub1', term: 'Term 1', ca: 24, exam: 54 },
+            { id: 'g5', studentId: 's2', classId: 'c1', subjectId: 'sub2', term: 'Term 1', ca: 22, exam: 50 },
+            { id: 'g6', studentId: 's3', classId: 'c1', subjectId: 'sub1', term: 'Term 1', ca: 16, exam: 38 },
+            { id: 'g7', studentId: 's3', classId: 'c1', subjectId: 'sub2', term: 'Term 1', ca: 20, exam: 44 },
+            { id: 'g8', studentId: 's4', classId: 'c2', subjectId: 'sub2', term: 'Term 1', ca: 25, exam: 58 }
+        ],
+        feeTypes: [
+            { id: 'ft1', name: 'Tuition Fee', amount: 350, frequency: 'Per Term', classScope: 'All' },
+            { id: 'ft2', name: 'Science Lab Fee', amount: 50, frequency: 'Per Term', classScope: 'Science' },
+            { id: 'ft3', name: 'Library & Sports', amount: 25, frequency: 'Annual', classScope: 'All' }
+        ],
+        invoices: [
+            { id: 'inv1', studentId: 's1', title: 'Term 1 Tuition', amount: 350, paid: 350, term: 'Term 1', status: 'Paid' },
+            { id: 'inv2', studentId: 's2', title: 'Term 1 Tuition', amount: 350, paid: 200, term: 'Term 1', status: 'Partial' },
+            { id: 'inv3', studentId: 's3', title: 'Term 1 Tuition', amount: 350, paid: 0, term: 'Term 1', status: 'Unpaid' }
+        ],
+        receipts: [
+            { id: 'rc1', receiptNo: 'RCP-2026-001', invoiceId: 'inv1', studentId: 's1', amount: 350, method: 'Bank Transfer', ref: 'BNK-9901', date: '2026-09-10' },
+            { id: 'rc2', receiptNo: 'RCP-2026-002', invoiceId: 'inv2', studentId: 's2', amount: 200, method: 'Mobile Money', ref: 'MM-4421', date: '2026-09-15' }
+        ],
+        budget: [
+            { id: 'b1', category: 'Tuition Revenue', type: 'Income', planned: 45000, actual: 32500 },
+            { id: 'b2', category: 'Teacher Salaries', type: 'Expense', planned: 24000, actual: 18000 },
+            { id: 'b3', category: 'Lab & Equipment', type: 'Expense', planned: 5000, actual: 2800 }
+        ],
+        timetable: [
+            { id: 'tt1', day: 'Monday', time: '08:00 - 09:00', classId: 'c1', subjectId: 'sub1', teacherId: 't1', room: 'Room 101' },
+            { id: 'tt2', day: 'Monday', time: '09:00 - 10:00', classId: 'c1', subjectId: 'sub2', teacherId: 't2', room: 'Room 101' },
+            { id: 'tt3', day: 'Tuesday', time: '08:00 - 09:00', classId: 'c1', subjectId: 'sub3', teacherId: 't1', room: 'Sci Lab 1' }
+        ],
+        examSchedules: [
+            { id: 'ex1', title: 'Mid-Term Mathematics', date: '2026-12-28', time: '09:00 - 11:00', classId: 'c1', subjectId: 'sub1', room: 'Main Hall', invigilator: 'Samuel Togba' },
+            { id: 'ex2', title: 'Mid-Term English Language', date: '2026-12-29', time: '09:00 - 11:00', classId: 'c1', subjectId: 'sub2', room: 'Room 101', invigilator: 'Victoria George' }
+        ],
+        schoolCalendar: [
+            { id: 'ev1', title: 'PTA General Assembly', date: '2026-12-26', category: 'Meeting', location: 'School Auditorium', description: 'Term 1 progress review with parents and guardians.' },
+            { id: 'ev2', title: 'Inter-Class Sports Day', date: '2027-01-09', category: 'Sports', location: 'Athletic Field', description: 'Annual track, football, and volleyball competitions.' },
+            { id: 'ev3', title: 'Mid-Term Break Starts', date: '2027-01-15', category: 'Holiday', location: 'All Campuses', description: 'Classes resume the following Monday.' }
+        ],
+        notices: [
+            { id: 'n1', title: 'Term 1 Mid-Term Examinations', body: 'All mid-term assessments begin next Monday. Please verify timetables.', scope: 'Public', targetRoles: [], author: 'School Admin', date: '2026-10-12' },
+            { id: 'n2', title: 'Faculty Grade Submission Reminder', body: 'All teachers must update Master Grade Sheets by Friday 5:00 PM.', scope: 'Private', targetRoles: ['Teacher'], author: 'Registrar', date: '2026-10-15' }
+        ],
+        elearning: [
+            { id: 'el1', type: 'live', title: 'Mathematics Live Review Session', classId: 'c1', subjectId: 'sub1', link: 'https://meet.google.com', schedule: '2026-12-23 10:00 AM', fileData: '', fileName: '', author: 'Samuel Togba' },
+            { id: 'el2', type: 'material', title: 'Algebra Chapter 4 Notes (PDF)', classId: 'c1', subjectId: 'sub1', link: '#', schedule: 'Uploaded Today', fileData: '', fileName: 'algebra_ch4.pdf', author: 'Samuel Togba' },
+            { id: 'el3', type: 'voice', title: 'English Pronunciation Voice Guide', classId: 'c1', subjectId: 'sub2', link: '', schedule: 'Uploaded Today', fileData: '', fileName: 'english_guide.mp3', author: 'Victoria George' }
+        ],
+        auditLog: [
+            { id: 'log1', module: 'System', action: 'Initialized', details: 'EduCore Secondary SIMS loaded', user: 'System', time: new Date().toLocaleString() }
+        ]
+    });
+
+    const NAV_GROUPS = [
+        { label: 'Overview', items: [
+            { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' }
+        ]},
+        { label: 'Administration', items: [
+            { id: 'setup', label: 'School Setup & Grading', icon: 'settings-2' },
+            { id: 'admissions', label: 'Admissions', icon: 'user-plus' },
+            { id: 'students', label: 'Students', icon: 'graduation-cap' },
+            { id: 'teachers', label: 'Teachers & Assign', icon: 'briefcase' },
+            { id: 'staff', label: 'Other Staff', icon: 'users' }
+        ]},
+        { label: 'Academics', items: [
+            { id: 'academics', label: 'Classes & Subjects', icon: 'book-open' },
+            { id: 'attendance', label: 'Attendance', icon: 'check-square' },
+            { id: 'mastersheet', label: 'Master Grade Sheet', icon: 'table-2' },
+            { id: 'grades', label: 'Grades & Ranking', icon: 'award' },
+            { id: 'reportcard', label: 'Report Cards', icon: 'file-text' },
+            { id: 'timetable', label: 'Timetable', icon: 'calendar' },
+            { id: 'elearning', label: 'Live Classes & Materials', icon: 'video' }
+        ]},
+        { label: 'Finance & Comms', items: [
+            { id: 'fees', label: 'Fees & Finance', icon: 'wallet' },
+            { id: 'documents', label: 'ID Cards & QR Docs', icon: 'qr-code' },
+            { id: 'communication', label: 'Notices (Pub/Priv)', icon: 'megaphone' },
+            { id: 'users', label: 'Users & Permissions', icon: 'shield-check' },
+            { id: 'appearance', label: 'Theme & Logo Studio', icon: 'palette' }
+        ]}
+    ];
+
+    const App = {
+        db: null,
+        currentUser: null,
+        currentView: 'dashboard',
+        charts: {},
+        financeTab: 'invoices',
+        docType: 'idcard',
+        noticeFilter: 'all',
+        scheduleTab: 'daily',
+        studentSort: 'alpha-asc',
+        studentClassFilter: 'all',
+
+        init() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            try {
+                this.db = raw ? JSON.parse(raw) : DEFAULT_DB();
+            } catch (e) {
+                this.db = DEFAULT_DB();
+            }
+            // Seed primary Super Administrator only if missing (preserves user changes to email/password)
+            const hasSuperAdmin = (this.db.users || []).some(u => u.id === 'u-passion' || u.role === 'Super Administrator');
+            if (!hasSuperAdmin) {
+                this.db.users.unshift({
+                    id: 'u-passion',
+                    name: 'Super Admin',
+                    email: 'passionmanagementservice@gmail.com',
+                    password: 'Pa$$ionMs2025',
+                    role: 'Super Administrator',
+                    photo: ''
+                });
+                this.save();
+            }
+            this.applyBranding();
+            lucide.createIcons();
+            window.App = this;
+        },
+
+        save() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(this.db));
+        },
+
+        logAction(module, action, details) {
+            this.db.auditLog.unshift({
+                id: 'log' + Date.now(),
+                module, action, details,
+                user: this.currentUser ? this.currentUser.name : 'System',
+                time: new Date().toLocaleString()
+            });
+            if (this.db.auditLog.length > 200) this.db.auditLog.pop();
+            this.save();
+        },
+
+        toast(msg, type = 'success') {
+            const el = document.createElement('div');
+            const colors = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+            el.className = `${colors} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold fade-in`;
+            el.textContent = msg;
+            document.getElementById('toast-container').appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        },
+
+        applyBranding() {
+            const s = this.db.schoolSetup;
+            document.documentElement.style.setProperty('--accent', s.themeColor || '#2563eb');
+            document.documentElement.style.setProperty('--app-font', s.fontFamily || "'Inter', system-ui, sans-serif");
+            document.documentElement.style.setProperty('--app-font-size', (s.fontSize || 14) + 'px');
+            document.title = s.name + ' - SIMS';
+
+            const logoHtml = s.logoUrl ? `<img src="${s.logoUrl}" class="w-full h-full object-cover" onerror="this.remove()">` : (s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() || 'EC');
+            ['login-logo-box', 'sidebar-logo'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = logoHtml;
+            });
+            const lsn = document.getElementById('login-school-name'); if (lsn) lsn.textContent = s.name;
+            const ssn = document.getElementById('sidebar-school-name'); if (ssn) ssn.textContent = s.name;
+            const lsm = document.getElementById('login-school-motto'); if (lsm) lsm.textContent = s.motto;
+            const lh = document.getElementById('login-headline'); if (lh && s.loginHeadline) lh.textContent = s.loginHeadline;
+            const ld = document.getElementById('login-description'); if (ld && s.loginDescription) ld.textContent = s.loginDescription;
+            const lscr = document.getElementById('login-screen');
+            if (lscr && s.loginBgStyle) {
+                lscr.className = `min-h-screen flex items-center justify-center bg-gradient-to-br ${s.loginBgStyle} p-4`;
+            }
+            const ss = document.getElementById('sidebar-session'); if (ss) ss.textContent = `${s.activeSession} • ${s.activeTerm}`;
+        },
+
+        /* ==================== AUTHENTICATION ==================== */
+        switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-setup-admin').classList.toggle('hidden', isLogin);
+            document.getElementById('tab-auth-login').className = isLogin ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-slate-900 transition' : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 transition';
+            document.getElementById('tab-auth-setup').className = !isLogin ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-white shadow text-slate-900 transition' : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 transition';
+        },
+
+        fillDemo(email, pass) {
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = pass;
+        },
+
+        handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const pass = document.getElementById('login-password').value;
+            const user = this.db.users.find(u => u.email.toLowerCase() === email && u.password === pass);
+            const err = document.getElementById('login-error');
+            if (!user) {
+                err.textContent = 'Invalid email or password. Try Demo Accounts below.';
+                err.classList.remove('hidden');
+                return;
+            }
+            err.classList.add('hidden');
+            this.enterApp(user);
+        },
+
+        handleCreateSuperAdmin(e) {
+            e.preventDefault();
+            const name = document.getElementById('sa-name').value.trim();
+            const email = document.getElementById('sa-email').value.trim();
+            const password = document.getElementById('sa-password').value;
+            const newUser = { id: 'u' + Date.now(), name, email, password, role: 'Super Administrator', photo: '' };
+            this.db.users.unshift(newUser);
+            this.save();
+            this.toast('Super Administrator account created!');
+            this.enterApp(newUser);
+        },
+
+        enterApp(user) {
+            this.currentUser = user;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('user-name').textContent = user.name;
+            document.getElementById('user-role').textContent = user.role;
+            document.getElementById('header-role-pill').textContent = user.role;
+            document.getElementById('user-avatar').innerHTML = user.photo ? `<img src="${user.photo}" class="w-full h-full object-cover">` : user.name.slice(0,2).toUpperCase();
+            document.getElementById('teacher-scope-badge').classList.toggle('hidden', user.role !== 'Teacher');
+            this.renderSidebar();
+            this.navigate('dashboard');
+        },
+
+        logout() {
+            this.currentUser = null;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+        },
+
+        getPermission(module) {
+            if (!this.currentUser) return 'none';
+            if (this.currentUser.role === 'Super Administrator') return 'full';
+            const rp = this.db.rolePermissions[this.currentUser.role] || {};
+            return rp[module] || rp.default || 'none';
+        },
+
+        canEdit(module) {
+            const p = this.getPermission(module);
+            return p === 'edit' || p === 'full';
+        },
+
+        renderSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            let html = '';
+            NAV_GROUPS.forEach(group => {
+                const visibleItems = group.items.filter(it => this.getPermission(it.id) !== 'none');
+                if (!visibleItems.length) return;
+                html += `<div><div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">${group.label}</div><div class="space-y-0.5">`;
+                visibleItems.forEach(it => {
+                    const active = this.currentView === it.id ? 'nav-active' : 'text-slate-300 hover:bg-slate-800 hover:text-white';
+                    html += `<button onclick="App.navigate('${it.id}')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition ${active}">
+                        <i data-lucide="${it.icon}" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">${it.label}</span>
+                    </button>`;
+                });
+                html += `</div></div>`;
+            });
+            nav.innerHTML = html;
+            lucide.createIcons();
+        },
+
+        toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        },
+
+        openSwitchRoleModal() {
+            const btns = this.db.users.map(u => `
+                <button onclick="App.closeModal();App.enterApp(App.db.users.find(x=>x.id==='${u.id}'))" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition text-left">
+                    <div><div class="text-sm font-bold text-slate-900">${u.name}</div><div class="text-xs text-slate-500">${u.email}</div></div>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold">${u.role}</span>
+                </button>`).join('');
+            this.openModal(`<div class="p-6"><div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold">Switch User / Role Account</h3><button onclick="App.closeModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button></div><div class="space-y-2 max-h-96 overflow-y-auto">${btns}</div></div>`, 'max-w-md');
+        },
+
+        /* ==================== HELPERS & RANKING ==================== */
+        getClassName(id) { return (this.db.classes.find(c=>c.id===id) || {}).name || 'Unassigned'; },
+        getSubjectName(id) { return (this.db.subjects.find(s=>s.id===id) || {}).name || 'Subject'; },
+        getStudent(id) { return this.db.students.find(s=>s.id===id); },
+        getTeacher(id) { return this.db.teachers.find(t=>t.id===id); },
+
+        getTeacherScope() {
+            if (!this.currentUser || this.currentUser.role !== 'Teacher') return null;
+            return this.db.teachers.find(t => t.id === this.currentUser.refId || t.email === this.currentUser.email) || null;
+        },
+
+        calcGrade(score) {
+            const scale = [...this.db.schoolSetup.gradingScale].sort((a,b)=>b.min-a.min);
+            return scale.find(g => score >= g.min && score <= g.max) || { grade: 'F', gpa: 0, remark: 'Fail', color: '#dc2626' };
+        },
+
+        formatOrdinal(n) {
+            const s = ['th','st','nd','rd'], v = n % 100;
+            return n + (s[(v-20)%10] || s[v] || s[0]);
+        },
+
+        getClassRank(studentId, classId, term) {
+            const classmates = this.db.students.filter(s => s.classId === classId);
+            const avgs = classmates.map(st => {
+                const gs = this.db.grades.filter(g => g.studentId === st.id && (!term || g.term === term));
+                const avg = gs.length ? gs.reduce((a,b)=>a+Number(b.ca)+Number(b.exam),0)/gs.length : 0;
+                return { studentId: st.id, avg };
+            }).sort((a,b)=>b.avg-a.avg);
+            const idx = avgs.findIndex(x => x.studentId === studentId);
+            return idx >= 0 ? { pos: idx + 1, total: avgs.length, label: `${this.formatOrdinal(idx+1)} of ${avgs.length}`, avg: avgs[idx].avg } : { pos: '-', total: classmates.length, label: '-', avg: 0 };
+        },
+
+        openModal(html, maxWidth = 'max-w-2xl') {
+            const ov = document.getElementById('modal-overlay');
+            const box = document.getElementById('modal-box');
+            box.className = `bg-white rounded-2xl shadow-2xl w-full ${maxWidth} max-h-[92vh] overflow-y-auto fade-in`;
+            box.innerHTML = html;
+            ov.classList.remove('hidden');
+            ov.classList.add('flex');
+            lucide.createIcons();
+        },
+
+        closeModal() {
+            const ov = document.getElementById('modal-overlay');
+            ov.classList.add('hidden');
+            ov.classList.remove('flex');
+        },
+
+        readImageInput(input, previewId, targetHiddenId) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById(targetHiddenId).value = e.target.result;
+                document.getElementById(previewId).innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+            };
+            reader.readAsDataURL(file);
+        },
+
+        downloadHtmlDoc(title, contentHtml) {
+            const s = this.db.schoolSetup;
+            const full = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-8 bg-white">${contentHtml}</body></html>`;
+            const blob = new Blob([full], { type: 'text/html' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${title.replace(/[^a-z0-9]/gi,'_')}.html`;
+            a.click();
+            this.toast('Document downloaded!');
+        },
+
+        /* ==================== ROUTER ==================== */
+        navigate(view) {
+            this.currentView = view;
+            Object.values(this.charts).forEach(c => c && c.destroy());
+            this.charts = {};
+            this.renderSidebar();
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('sidebar-backdrop').classList.add('hidden');
+            }
+            const titles = {
+                dashboard: ['Dashboard & Performance Analysis', 'School overview, KPIs, subject charts & rankings'],
+                setup: ['School Setup & Grading System', 'Dynamic branding, sessions, terms & colored grading scale'],
+                admissions: ['Student Admissions', 'Register applicants with parents, previous school & login details'],
+                students: ['Student Management', 'Profiles, photos, guardians & login accounts'],
+                teachers: ['Teachers & Assignments', 'Profiles, photos, multi-class & multi-subject assignments'],
+                staff: ['Staff Management', 'Non-teaching employees, photos & logins'],
+                academics: ['Academic Management', 'Classes, departments & subjects'],
+                attendance: ['Attendance Tracker', 'Daily attendance records and notes'],
+                mastersheet: ['Master Grade Sheet', 'Spreadsheet matrix with live CA + Exam calculation'],
+                grades: ['Grades & Class Ranking', 'Assessments, colored grades & live positions'],
+                reportcard: ['Student Report Card', 'Printable & downloadable official report card'],
+                timetable: ['Schedules & School Calendar', 'Daily class schedules, exam timetable & school activities'],
+                elearning: ['Live Classes, Study Materials & Voices', 'Video lessons, live links, downloadable notes & audio voice guides'],
+                fees: ['Financial Management', 'Tuition invoices, fee types, budget & printable receipts'],
+                documents: ['ID Cards & QR Documents', 'Generate & print ID cards, diplomas, letters & transcripts'],
+                communication: ['Public & Private Notices', 'Role-targeted announcements and broadcasts'],
+                users: ['Users & Role Permissions', 'Customize what each role can view or edit'],
+                appearance: ['Theme & Logo Studio', 'Customize colors, logo, fonts & system style']
+            };
+            const t = titles[view] || ['EduCore SIMS', ''];
+            document.getElementById('page-title').textContent = t[0];
+            document.getElementById('page-subtitle').textContent = t[1];
+
+            const fn = this['view_' + view];
+            const main = document.getElementById('main-content');
+            main.innerHTML = fn ? fn.call(this) : `<div class="p-8 bg-white rounded-2xl border">Module under construction.</div>`;
+            lucide.createIcons();
+            if (view === 'dashboard') this.renderDashboardCharts();
+            if (view === 'documents') this.renderDocQRCode();
+        },
+
+        /* ==================== STAGE 1: DASHBOARD ==================== */
+        view_dashboard() {
+            const role = this.currentUser?.role || 'Student';
+            const cur = this.db.schoolSetup.currency;
+
+            // Student-specific Dashboard Display
+            if (role === 'Student') {
+                const st = this.getStudent(this.currentUser.refId) || this.db.students[0];
+                if (!st) return `<div class="p-6 bg-white rounded-2xl border">Student profile not linked.</div>`;
+                const rk = this.getClassRank(st.id, st.classId, this.db.schoolSetup.activeTerm);
+                const gr = this.calcGrade(rk.avg);
+                return `
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs font-semibold text-blue-600 uppercase tracking-wide">Student Portal</div>
+                            <h2 class="text-2xl font-extrabold text-slate-900">Welcome, ${st.name}</h2>
+                            <p class="text-xs text-slate-500">${st.admNo} • ${this.getClassName(st.classId)} • ${this.db.schoolSetup.activeTerm}</p>
+                        </div>
+                        <button onclick="App.currentReportStudentId='${st.id}';App.navigate('reportcard')" class="px-4 py-2.5 rounded-xl btn-primary text-xs font-semibold">Open My Report Card</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500">My Average</div><div class="text-2xl font-extrabold mt-1" style="color:${gr.color}">${rk.avg.toFixed(1)}%</div><div class="text-[11px] text-slate-500">${gr.remark}</div></div>
+                        <div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500">My Class Position</div><div class="text-2xl font-extrabold text-blue-700 mt-1">${rk.label}</div></div>
+                        <div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500">Grade Status</div><div class="mt-2"><span class="px-3 py-1 rounded-full text-white text-sm font-bold" style="background:${gr.color}">${gr.grade}</span></div></div>
+                    </div>
+                </div>`;
+            }
+
+            // Teacher-specific Dashboard Display
+            if (role === 'Teacher') {
+                const scope = this.getTeacherScope();
+                const assignedCls = scope ? scope.assignedClasses : [];
+                const assignedSubs = scope ? scope.assignedSubjects : [];
+                const myStudents = this.db.students.filter(s => assignedCls.includes(s.classId));
+                return `
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200">
+                        <div class="text-xs font-semibold text-indigo-600 uppercase tracking-wide">Teacher Workspace</div>
+                        <h2 class="text-2xl font-extrabold text-slate-900">Welcome, ${this.currentUser.name}</h2>
+                        <p class="text-xs text-slate-500 mt-1">Showing only your assigned classes and subjects.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500">Assigned Classes</div><div class="text-2xl font-extrabold mt-1">${assignedCls.length}</div><div class="text-[11px] text-slate-500 mt-1">${assignedCls.map(id=>this.getClassName(id)).join(', ') || 'None'}</div></div>
+                        <div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500">Assigned Subjects</div><div class="text-2xl font-extrabold mt-1">${assignedSubs.length}</div><div class="text-[11px] text-slate-500 mt-1">${assignedSubs.map(id=>this.getSubjectName(id)).join(', ') || 'None'}</div></div>
+                        <div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500">My Students</div><div class="text-2xl font-extrabold mt-1">${myStudents.length}</div></div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="App.navigate('attendance')" class="px-4 py-2 rounded-xl btn-primary text-xs font-semibold">Take Attendance</button>
+                        <button onclick="App.navigate('mastersheet')" class="px-4 py-2 rounded-xl border bg-white text-xs font-semibold">Open Master Grade Sheet</button>
+                        <button onclick="App.navigate('grades')" class="px-4 py-2 rounded-xl border bg-white text-xs font-semibold">Manage Grades</button>
+                    </div>
+                </div>`;
+            }
+
+            const birthdaysHtml = this.renderBirthdayBanner(role);
+            const totalStudents = this.db.students.length;
+            const totalTeachers = this.db.teachers.length;
+            const totalCollected = this.db.invoices.reduce((a,b)=>a+Number(b.paid),0);
+            const totalBilled = this.db.invoices.reduce((a,b)=>a+Number(b.amount),0);
+            const allScores = this.db.grades.map(g => Number(g.ca)+Number(g.exam));
+            const avgScore = allScores.length ? (allScores.reduce((a,b)=>a+b,0)/allScores.length).toFixed(1) : '0.0';
+            const passCount = allScores.filter(s => s >= 70).length;
+            const passRate = allScores.length ? ((passCount/allScores.length)*100).toFixed(0) : '0';
+
+            const ranked = this.db.students.map(st => {
+                const r = this.getClassRank(st.id, st.classId, this.db.schoolSetup.activeTerm);
+                return { ...st, avg: r.avg, posLabel: r.label };
+            }).sort((a,b)=>b.avg-a.avg);
+
+            const topPerformers = ranked.slice(0,5);
+            const atRisk = ranked.filter(r => r.avg > 0 && r.avg < 70);
+            return `
+            <div class="space-y-6">
+                ${birthdaysHtml}
+                <!-- KPI Row -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2"><span>Total Students</span><i data-lucide="graduation-cap" class="w-4 h-4 text-blue-600"></i></div>
+                        <div class="text-2xl font-extrabold text-slate-900">${totalStudents}</div>
+                        <div class="text-[11px] text-emerald-600 font-medium mt-1">${this.db.admissions.filter(a=>a.status==='Pending').length} pending admissions</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2"><span>Teaching Staff</span><i data-lucide="briefcase" class="w-4 h-4 text-indigo-600"></i></div>
+                        <div class="text-2xl font-extrabold text-slate-900">${totalTeachers}</div>
+                        <div class="text-[11px] text-slate-500 mt-1">${this.db.classes.length} active classes</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2"><span>Academic Average</span><i data-lucide="trending-up" class="w-4 h-4 text-emerald-600"></i></div>
+                        <div class="text-2xl font-extrabold text-slate-900">${avgScore}%</div>
+                        <div class="text-[11px] text-emerald-600 font-medium mt-1">${passRate}% pass rate</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2"><span>Fees Collected</span><i data-lucide="wallet" class="w-4 h-4 text-amber-600"></i></div>
+                        <div class="text-2xl font-extrabold text-slate-900">${cur}${totalCollected.toLocaleString()}</div>
+                        <div class="text-[11px] text-slate-500 mt-1">of ${cur}${totalBilled.toLocaleString()} billed</div>
+                    </div>
+                </div>
+
+                <!-- Performance Analysis Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <h3 class="text-sm font-bold text-slate-900 mb-3">Student Performance: Subject Averages (%)</h3>
+                        <div class="h-64"><canvas id="chart-subjects"></canvas></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <h3 class="text-sm font-bold text-slate-900 mb-3">Grade Distribution</h3>
+                        <div class="h-64 flex items-center justify-center"><canvas id="chart-grades"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Top Performers & At-Risk Tables -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-sm font-bold text-slate-900">Top Performers</h3>
+                            <button onclick="App.navigate('grades')" class="text-xs font-semibold text-blue-600 hover:underline">View Rankings</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-xs text-left">
+                                <thead class="text-slate-500 border-b"><tr><th class="py-2">Student</th><th>Class</th><th>Avg</th><th>Position</th></tr></thead>
+                                <tbody class="divide-y">
+                                    ${topPerformers.map(s => {
+                                        const g = this.calcGrade(s.avg);
+                                        return `<tr><td class="py-2.5 font-semibold">${s.name}</td><td>${this.getClassName(s.classId)}</td><td><span class="px-2 py-0.5 rounded-full text-white font-bold" style="background:${g.color}">${s.avg.toFixed(1)}%</span></td><td class="text-slate-600">${s.posLabel}</td></tr>`;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <h3 class="text-sm font-bold text-slate-900 mb-3">Students Needing Support (&lt; 70%)</h3>
+                        ${atRisk.length ? `<div class="space-y-2">${atRisk.map(s => `
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-red-50 border border-red-100">
+                                <div><div class="text-xs font-bold text-slate-900">${s.name}</div><div class="text-[11px] text-slate-500">${this.getClassName(s.classId)}</div></div>
+                                <span class="px-2.5 py-1 rounded-full bg-red-600 text-white text-xs font-bold">${s.avg.toFixed(1)}%</span>
+                            </div>`).join('')}</div>` : `<div class="p-6 text-center text-xs text-slate-500 bg-slate-50 rounded-xl">All students are performing above the threshold.</div>`}
+                    </div>
+                </div>
+            </div>`;
+        },
+
+        /* ==================== STAGE 13: LIVE CLASSES, STUDY MATERIALS & VOICE NOTES ==================== */
+        view_elearning() {
+            if (!this.db.elearning) this.db.elearning = [];
+            const scope = this.getTeacherScope();
+            const isAdmin = this.currentUser?.role === 'Super Administrator' || this.currentUser?.role === 'School Administrator';
+            const canEdit = isAdmin || !!scope;
+            let items = [...this.db.elearning];
+            if (scope) items = items.filter(x => scope.assignedClasses.includes(x.classId) || !x.classId);
+            if (this.currentUser?.role === 'Student') {
+                const st = this.getStudent(this.currentUser.refId);
+                if (st) items = items.filter(x => !x.classId || x.classId === st.classId);
+            }
+            const typeBadge = t => t === 'live' ? 'bg-red-100 text-red-700' : t === 'voice' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700';
+            const typeLabel = t => t === 'live' ? 'Live Class / Video' : t === 'voice' ? 'Voice Note / Audio' : 'Study Material';
+            return `<div class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold">Live Classes, Study Materials & Voice Guides</h3>
+                        <p class="text-[11px] text-slate-500">Join live video lessons, download study notes, or listen to teacher voice guides.</p>
+                    </div>
+                    ${canEdit ? `<button onclick="App.openElearningModal()" class="px-4 py-2 rounded-xl btn-primary text-xs font-semibold">+ Add Resource</button>` : ''}
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${items.length ? items.map(it => `
+                        <div class="bg-white p-5 rounded-2xl border space-y-3 flex flex-col justify-between">
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${typeBadge(it.type)}">${typeLabel(it.type)}</span>
+                                    <span class="text-[10px] text-slate-400">${it.schedule || ''}</span>
+                                </div>
+                                <h4 class="text-sm font-bold text-slate-900">${it.title}</h4>
+                                <div class="text-[11px] text-slate-500">${this.getClassName(it.classId)} • ${this.getSubjectName(it.subjectId)}</div>
+                                <div class="text-[11px] text-slate-400">By ${it.author || 'Teacher'}</div>
+                                ${it.type === 'voice' && it.fileData ? `<audio controls src="${it.fileData}" class="w-full h-9 mt-2"></audio>` : ''}
+                            </div>
+                            <div class="flex items-center justify-between pt-3 border-t text-xs">
+                                ${it.type === 'live' && it.link ? `<a href="${it.link}" target="_blank" class="px-3 py-1.5 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700">Join Live Class</a>`
+                                : it.fileData ? `<a href="${it.fileData}" download="${it.fileName || 'material'}" class="px-3 py-1.5 rounded-xl btn-primary font-semibold">Download File</a>`
+                                : it.link && it.link !== '#' ? `<a href="${it.link}" target="_blank" class="px-3 py-1.5 rounded-xl btn-primary font-semibold">Open Link</a>`
+                                : `<span class="text-slate-400 text-[11px]">${it.fileName || 'Resource Ready'}</span>`}
+                                ${canEdit ? `<button onclick="App.deleteItem('elearning','${it.id}','learning resource','elearning')" class="text-red-600 font-semibold">Delete</button>` : ''}
+                            </div>
+                        </div>`).join('') : `<div class="col-span-full bg-white p-8 rounded-2xl border text-center text-xs text-slate-500">No live classes, study materials, or voice notes uploaded yet.</div>`}
+                </div>
+            </div>`;
+        },
+
+        openElearningModal() {
+            this.openModal(`<form onsubmit="App.saveElearningItem(event)" class="p-6 space-y-3 text-xs">
+                <h3 class="text-base font-bold">Add Live Class, Study Material or Voice Note</h3>
+                <div><label class="font-semibold">Resource Type</label>
+                    <select id="el-type" class="w-full mt-1 p-2 border rounded-xl">
+                        <option value="live">Live Class / Video Link</option>
+                        <option value="material">Study Material (File or Link)</option>
+                        <option value="voice">Voice Note / Audio Lesson</option>
+                    </select>
+                </div>
+                <div><label class="font-semibold">Title</label><input id="el-title" required placeholder="e.g. Algebra Chapter 5 Review" class="w-full mt-1 p-2 border rounded-xl"></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="font-semibold">Class</label><select id="el-class" class="w-full mt-1 p-2 border rounded-xl">${this.db.classes.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+                    <div><label class="font-semibold">Subject</label><select id="el-sub" class="w-full mt-1 p-2 border rounded-xl">${this.db.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+                </div>
+                <div><label class="font-semibold">Meeting / Video / Resource URL (Optional)</label><input id="el-link" placeholder="https://meet.google.com/..." class="w-full mt-1 p-2 border rounded-xl"></div>
+                <div><label class="font-semibold">Schedule / Date Label</label><input id="el-schedule" value="${new Date().toISOString().slice(0,10)}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                <div><label class="font-semibold">Upload File or Audio (PDF, DOC, PPT, Image, MP3)</label>
+                    <input type="file" onchange="App.readElearningFile(this)" class="w-full mt-1 text-[11px]">
+                    <input type="hidden" id="el-file-data" value="">
+                    <input type="hidden" id="el-file-name" value="">
+                </div>
+                <div class="flex justify-end gap-2 pt-3"><button type="button" onclick="App.closeModal()" class="px-4 py-2 rounded-xl border">Cancel</button><button class="px-4 py-2 rounded-xl btn-primary font-semibold">Publish Resource</button></div>
+            </form>`, 'max-w-md');
+        },
+
+        readElearningFile(input) {
+            const f = input.files[0]; if (!f) return;
+            document.getElementById('el-file-name').value = f.name;
+            const r = new FileReader();
+            r.onload = e => { document.getElementById('el-file-data').value = e.target.result; };
+            r.readAsDataURL(f);
+        },
+
+        saveElearningItem(e) {
+            e.preventDefault();
+            if (!this.db.elearning) this.db.elearning = [];
+            this.db.elearning.unshift({
+                id: 'el' + Date.now(),
+                type: document.getElementById('el-type').value,
+                title: document.getElementById('el-title').value.trim(),
+                classId: document.getElementById('el-class').value,
+                subjectId: document.getElementById('el-sub').value,
+                link: document.getElementById('el-link').value.trim(),
+                schedule: document.getElementById('el-schedule').value.trim(),
+                fileData: document.getElementById('el-file-data').value,
+                fileName: document.getElementById('el-file-name').value,
+                author: this.currentUser ? this.currentUser.name : 'Teacher'
+            });
+            this.logAction('E-Learning', 'Published', `Added ${document.getElementById('el-title').value.trim()}`);
+            this.save(); this.closeModal(); this.navigate('elearning'); this.toast('Learning resource published!');
+        },
+
+        /* ==================== STAGE 14: PUBLIC & PRIVATE NOTICES ==================== */
+        view_communication() {
+            const role = this.currentUser?.role || '';
+            const isAdmin = role === 'Super Administrator' || role === 'School Administrator';
+            const canPost = isAdmin || this.canEdit('communication');
+            const filter = this.noticeFilter || 'all';
+            const visible = (this.db.notices || []).filter(n => {
+                if (n.scope === 'Public') return true;
+                if (isAdmin) return true;
+                return (n.targetRoles || []).some(r => r.toLowerCase() === role.toLowerCase());
+            });
+            const filtered = filter === 'all' ? visible : visible.filter(n => n.scope.toLowerCase() === filter);
+
+            return `<div class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="App.noticeFilter='all';App.navigate('communication')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${filter==='all'?'btn-primary':'bg-slate-100'}">All (${visible.length})</button>
+                        <button onclick="App.noticeFilter='public';App.navigate('communication')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${filter==='public'?'btn-primary':'bg-slate-100'}">Public</button>
+                        <button onclick="App.noticeFilter='private';App.navigate('communication')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${filter==='private'?'btn-primary':'bg-slate-100'}">Private</button>
+                    </div>
+                    ${canPost ? `<button onclick="App.openNoticeModal()" class="px-4 py-2 rounded-xl btn-primary text-xs font-semibold">+ New Notice</button>` : ''}
+                </div>
+                <div class="space-y-3">
+                    ${filtered.length ? filtered.map(n => `
+                        <div class="bg-white p-5 rounded-2xl border space-y-2">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${n.scope==='Public'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-800'}">${n.scope}</span>
+                                    ${n.scope==='Private' && (n.targetRoles||[]).length ? `<span class="text-[10px] text-slate-500">To: ${n.targetRoles.join(', ')}</span>` : ''}
+                                </div>
+                                <span class="text-[11px] text-slate-400">${n.date || ''} • By ${n.author || 'Admin'}</span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">${n.title}</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${n.body}</p>
+                            ${canPost ? `<div class="pt-2 border-t flex justify-end"><button onclick="App.deleteItem('notices','${n.id}','notice','communication')" class="text-xs text-red-600 font-semibold">Delete</button></div>` : ''}
+                        </div>`).join('') : `<div class="bg-white p-8 rounded-2xl border text-center text-xs text-slate-500">No notices found in this category.</div>`}
+                </div>
+            </div>`;
+        },
+
+        openNoticeModal() {
+            this.openModal(`<form onsubmit="App.saveNotice(event)" class="p-6 space-y-3 text-xs">
+                <h3 class="text-base font-bold">Publish Public or Private Notice</h3>
+                <input id="not-title" required placeholder="Notice Title" class="w-full p-2 border rounded-xl">
+                <textarea id="not-body" required rows="3" placeholder="Message..." class="w-full p-2 border rounded-xl"></textarea>
+                <select id="not-scope" class="w-full p-2 border rounded-xl"><option value="Public">Public (All Users)</option><option value="Private">Private (Targeted Roles)</option></select>
+                <input id="not-roles" placeholder="Target roles comma-separated (e.g. Teacher, Student)" class="w-full p-2 border rounded-xl">
+                <button class="w-full py-2 rounded-xl btn-primary font-semibold">Publish Notice</button>
+            </form>`, 'max-w-md');
+        },
+        saveNotice(e) {
+            e.preventDefault();
+            const scope = document.getElementById('not-scope').value;
+            const targetRoles = scope==='Private' ? document.getElementById('not-roles').value.split(',').map(s=>s.trim()).filter(Boolean) : [];
+            this.db.notices.unshift({ id:'n'+Date.now(), title:document.getElementById('not-title').value.trim(), body:document.getElementById('not-body').value.trim(), scope, targetRoles, author:this.currentUser.name, date:new Date().toISOString().slice(0,10) });
+            this.save(); this.closeModal(); this.navigate('communication'); this.toast('Notice published!');
+        },
+
+        /* ==================== STAGE 14B: ID CARDS & QR DOCS ==================== */
+        view_documents() {
+            const s = this.db.schoolSetup;
+            if (!s.idCardConfig) {
+                s.idCardConfig = {
+                    frontTitle: 'Official Student ID Card', validThru: '2027-07-31', accentColor: s.themeColor || '#1e3a8a',
+                    showLogoFront: true, showPhotoFront: true, showAdmNoFront: true, showClassFront: true, showDobFront: false,
+                    backTitle: 'Terms & Verification',
+                    backInstructions: 'This card is the property of the school. If found, please return it immediately to the Registrar Office.',
+                    backEmergency: s.phone || '', showQrBack: true, showLogoBack: true, showSigBack: true
+                };
+            }
+            if (!s.docTemplates) {
+                s.docTemplates = {
+                    diplomaTitle: 'Certificate of Achievement / Diploma',
+                    diplomaIntro: 'This certifies that',
+                    diplomaBody: 'has successfully completed all prescribed academic requirements and is hereby awarded this Diploma with all honors and privileges thereto.',
+                    diplomaDate: new Date().toISOString().slice(0, 10),
+                    letterTitle: 'Official Letter of Recommendation',
+                    letterSalutation: 'To Whom It May Concern,',
+                    letterBody: 'This is to certify that the above-named student is enrolled at our institution in good academic and moral standing. They have consistently demonstrated dedication, integrity, and strong character. We highly recommend them for any academic or professional opportunity.',
+                    letterClosing: 'Sincerely,',
+                    letterDate: new Date().toISOString().slice(0, 10),
+                    transcriptTitle: 'Official Academic Transcript',
+                    transcriptRemark: 'Issued from the Office of the Registrar. Official only with the school seal and authorized signatures.'
+                };
+            }
+            const cfg = s.idCardConfig;
+            const tpl = s.docTemplates;
+            const st = this.getStudent(this.currentDocStudentId) || this.db.students[0];
+            const stGrades = st ? this.db.grades.filter(g => g.studentId === st.id) : [];
+            const stRank = st ? this.getClassRank(st.id, st.classId, s.activeTerm) : { avg: 0, label: '-' };
+            const idSide = this.idCardSide || 'both';
+            const sigCount = Number(s.signatureCount) === 3 ? 3 : 2;
+            const activeSigs = (s.signatures || []).slice(0, sigCount);
+            const logoImg = s.logoUrl ? `<img src="${s.logoUrl}" class="w-full h-full object-cover">` : (s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() || 'EC');
+            const frontCard = `
+                <div class="w-full max-w-[340px] mx-auto rounded-2xl border-2 border-slate-800 overflow-hidden bg-white shadow-md flex flex-col justify-between">
+                    <div class="px-4 py-3 text-white flex items-center gap-3" style="background:${cfg.accentColor || s.themeColor}">
+                        ${cfg.showLogoFront ? `<div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-bold text-xs overflow-hidden shrink-0">${logoImg}</div>` : ''}
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold truncate">${s.name}</div>
+                            <div class="text-[10px] opacity-90 truncate">${cfg.frontTitle}</div>
+                        </div>
+                    </div>
+                    <div class="p-4 flex items-center gap-3">
+                        ${cfg.showPhotoFront ? `<div class="w-16 h-20 rounded-xl bg-slate-200 border overflow-hidden flex items-center justify-center font-bold text-slate-500 shrink-0">${st && st.photo ? `<img src="${st.photo}" class="w-full h-full object-cover">` : (st ? st.name.slice(0,2).toUpperCase() : 'ID')}</div>` : ''}
+                        <div class="text-xs space-y-1 min-w-0">
+                            <div class="text-sm font-extrabold text-slate-900 truncate">${st ? st.name : 'Student Name'}</div>
+                            ${cfg.showAdmNoFront ? `<div><span class="text-slate-500">ID:</span> <b>${st ? st.admNo : '-'}</b></div>` : ''}
+                            ${cfg.showClassFront ? `<div><span class="text-slate-500">Class:</span> <b>${st ? this.getClassName(st.classId) : '-'}</b></div>` : ''}
+                            ${cfg.showDobFront ? `<div><span class="text-slate-500">DOB:</span> <b>${st ? st.dob : '-'}</b></div>` : ''}
+                            <div><span class="text-slate-500">Valid Thru:</span> <b>${cfg.validThru}</b></div>
+                        </div>
+                    </div>
+                    <div class="px-4 py-1.5 bg-slate-100 border-t text-[9px] text-slate-500 flex justify-between">
+                        <span>${s.activeSession}</span>
+                        <span class="font-bold text-slate-700">FRONT</span>
+                    </div>
+                </div>`;
+
+            const backCard = `
+                <div class="w-full max-w-[340px] mx-auto rounded-2xl border-2 border-slate-800 overflow-hidden bg-white shadow-md text-center flex flex-col justify-between">
+                    <div class="px-3 py-2 text-white text-[11px] font-bold uppercase tracking-wider flex items-center justify-between" style="background:${cfg.accentColor || s.themeColor}">
+                        <span>${cfg.backTitle}</span>
+                        <span>BACK</span>
+                    </div>
+                    <div class="p-4 space-y-2.5 text-[11px] text-slate-700">
+                        ${cfg.showLogoBack ? `<div class="w-9 h-9 mx-auto rounded-lg bg-slate-100 border flex items-center justify-center font-bold text-[10px] overflow-hidden">${logoImg}</div>` : ''}
+                        <p class="leading-snug">${cfg.backInstructions}</p>
+                        <div class="font-bold text-slate-900">Emergency: ${cfg.backEmergency || s.phone}</div>
+                        <div class="text-[10px] text-slate-500">${s.address}</div>
+                        ${cfg.showQrBack ? `<div class="flex justify-center pt-1"><div id="doc-qrcode" class="p-1.5 bg-white border rounded-lg"></div></div>` : ''}
+                        ${cfg.showSigBack ? `<div class="grid ${sigCount===3?'grid-cols-3':'grid-cols-2'} gap-2 pt-2 border-t text-[9px]">
+                            ${activeSigs.map(sg => `<div class="flex flex-col items-center">
+                                <div class="h-7 flex items-end justify-center">${sg.image ? `<img src="${sg.image}" class="max-h-7 object-contain">` : ''}</div>
+                                <div class="w-full border-t border-slate-400 pt-0.5 font-bold truncate">${sg.name || sg.role}</div>
+                                <div class="text-slate-400 truncate">${sg.role}</div>
+                            </div>`).join('')}
+                        </div>` : ''}
+                    </div>
+                </div>`;
+
+            return `<div class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-2 no-print">
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <button onclick="App.docType='idcard';App.navigate('documents')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${this.docType==='idcard'?'btn-primary':'bg-slate-100'}">ID Card (Front/Back)</button>
+                        <button onclick="App.docType='diploma';App.navigate('documents')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${this.docType==='diploma'?'btn-primary':'bg-slate-100'}">Diploma / Cert</button>
+                        <button onclick="App.docType='letter';App.navigate('documents')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${this.docType==='letter'?'btn-primary':'bg-slate-100'}">Recommendation Letter</button>
+                        <button onclick="App.docType='transcript';App.navigate('documents')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${this.docType==='transcript'?'btn-primary':'bg-slate-100'}">Transcript</button>
+                        <select onchange="App.currentDocStudentId=this.value;App.navigate('documents')" class="p-1.5 rounded-xl border text-xs font-semibold">
+                            ${this.db.students.map(x => `<option value="${x.id}" ${st && x.id===st.id?'selected':''}>${x.name} (${this.getClassName(x.classId)})</option>`).join('')}
+                        </select>
+                        ${this.docType === 'idcard' ? `
+                        <select onchange="App.idCardSide=this.value;App.navigate('documents')" class="p-1.5 rounded-xl border text-xs font-semibold">
+                            <option value="both" ${idSide==='both'?'selected':''}>View: Front & Back</option>
+                            <option value="front" ${idSide==='front'?'selected':''}>View: Front Only</option>
+                            <option value="back" ${idSide==='back'?'selected':''}>View: Back Only</option>
+                        </select>` : ''}
+                        <select onchange="App.applyPrintSheetSize(this.value)" class="p-1.5 rounded-xl border text-xs font-semibold">
+                            ${['A4','Letter','Legal','A5'].map(sz => `<option value="${sz}" ${(s.printSheetSize||'A4')===sz?'selected':''}>Sheet: ${sz}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="App.downloadHtmlDoc('Official_${this.docType}_${st?st.name.replace(/\s+/g,'_'):'Doc'}', document.getElementById('qr-doc-area').outerHTML)" class="px-3 py-1.5 rounded-xl border bg-white text-xs font-semibold">Download</button>
+                        <button onclick="window.print()" class="px-4 py-1.5 rounded-xl btn-primary text-xs font-semibold">Print</button>
+                    </div>
+                </div>
+
+                <!-- Live Preview Area -->
+                <div id="qr-doc-area" class="bg-slate-50 p-6 rounded-2xl border print-area">
+                    ${this.docType === 'idcard' ? `
+                        <div class="grid ${idSide==='both'?'grid-cols-1 md:grid-cols-2':'grid-cols-1'} gap-6 items-start">
+                            ${idSide==='both' || idSide==='front' ? frontCard : ''}
+                            ${idSide==='both' || idSide==='back' ? backCard : ''}
+                        </div>
+                    ` : this.docType === 'letter' ? `
+                        <div class="bg-white p-8 rounded-2xl border-2 border-slate-800 max-w-2xl mx-auto text-left space-y-4">
+                            <div class="flex items-center gap-3 border-b pb-4">
+                                <div class="w-14 h-14 rounded-xl bg-slate-100 border flex items-center justify-center font-extrabold overflow-hidden shrink-0">${logoImg}</div>
+                                <div>
+                                    <h2 class="text-lg font-extrabold text-slate-900">${s.name}</h2>
+                                    <p class="text-[11px] text-slate-500">${s.address} • ${s.phone} • ${s.email || ''}</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center text-xs text-slate-600">
+                                <span class="font-bold uppercase tracking-wider text-blue-700">${tpl.letterTitle}</span>
+                                <span>Date: <b>${tpl.letterDate}</b></span>
+                            </div>
+                            <div class="text-xs bg-slate-50 p-3 rounded-xl border">
+                                <b>Student:</b> ${st ? st.name : 'Student Name'} • <b>ID:</b> ${st ? st.admNo : '-'} • <b>Class:</b> ${st ? this.getClassName(st.classId) : '-'}
+                            </div>
+                            <p class="text-xs font-semibold text-slate-800">${tpl.letterSalutation}</p>
+                            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${tpl.letterBody}</p>
+                            <p class="text-xs font-semibold text-slate-800 pt-2">${tpl.letterClosing}</p>
+                            <div class="flex justify-end"><div id="doc-qrcode" class="p-1.5 bg-white border rounded-lg"></div></div>
+                            ${this.renderSignaturesBlock()}
+                        </div>
+                    ` : this.docType === 'transcript' ? `
+                        <div class="bg-white p-8 rounded-2xl border-2 border-slate-800 max-w-3xl mx-auto text-left space-y-4">
+                            <div class="text-center border-b pb-3">
+                                <div class="w-14 h-14 mx-auto mb-2 rounded-xl bg-slate-100 border flex items-center justify-center font-extrabold overflow-hidden">${logoImg}</div>
+                                <h2 class="text-lg font-extrabold text-slate-900">${s.name}</h2>
+                                <p class="text-[11px] text-slate-500">${s.address} • ${s.phone}</p>
+                                <div class="mt-2 inline-block px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wider">${tpl.transcriptTitle}</div>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-50 p-3 rounded-xl border">
+                                <div><span class="text-slate-500">Student:</span><br><b>${st ? st.name : '-'}</b></div>
+                                <div><span class="text-slate-500">ID No:</span><br><b>${st ? st.admNo : '-'}</b></div>
+                                <div><span class="text-slate-500">Class:</span><br><b>${st ? this.getClassName(st.classId) : '-'}</b></div>
+                                <div><span class="text-slate-500">Average:</span><br><b class="text-blue-700">${stRank.avg.toFixed(1)}% (${stRank.label})</b></div>
+                            </div>
+                            <table class="w-full text-xs border">
+                                <thead class="bg-slate-100 border-b">
+                                    <tr><th class="p-2 border">Term</th><th class="p-2 border">Subject</th><th class="p-2 border text-center">CA</th><th class="p-2 border text-center">Exam</th><th class="p-2 border text-center">Total</th><th class="p-2 border text-center">Grade</th><th class="p-2 border">Remark</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${stGrades.length ? stGrades.map(g => {
+                                        const tot = Number(g.ca) + Number(g.exam);
+                                        const gr = this.calcGrade(tot);
+                                        return `<tr>
+                                            <td class="p-2 border">${g.term}</td>
+                                            <td class="p-2 border font-semibold">${this.getSubjectName(g.subjectId)}</td>
+                                            <td class="p-2 border text-center">${g.ca}</td>
+                                            <td class="p-2 border text-center">${g.exam}</td>
+                                            <td class="p-2 border text-center font-bold">${tot}%</td>
+                                            <td class="p-2 border text-center"><span class="px-2 py-0.5 rounded-full text-white font-bold" style="background:${gr.color}">${gr.grade}</span></td>
+                                            <td class="p-2 border">${gr.remark}</td>
+                                        </tr>`;
+                                    }).join('') : `<tr><td colspan="7" class="p-4 text-center text-slate-500">No grades recorded yet.</td></tr>`}
+                                </tbody>
+                            </table>
+                            <p class="text-[11px] text-slate-600 italic">${tpl.transcriptRemark}</p>
+                            <div class="flex justify-center pt-1"><div id="doc-qrcode" class="p-1.5 bg-white border rounded-lg"></div></div>
+                            ${this.renderSignaturesBlock()}
+                        </div>
+                    ` : `
+                        <div class="bg-white p-8 rounded-2xl border-2 border-slate-800 max-w-2xl mx-auto text-center space-y-4">
+                            <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 border flex items-center justify-center font-extrabold overflow-hidden">${logoImg}</div>
+                            <h2 class="text-xl font-extrabold">${s.name}</h2>
+                            <div class="text-xs uppercase font-bold tracking-wider text-blue-700">${tpl.diplomaTitle}</div>
+                            <p class="text-xs text-slate-500">${tpl.diplomaIntro}</p>
+                            <div class="font-extrabold text-2xl text-slate-900">${st?st.name:'Student Name'}</div>
+                            <div class="text-xs text-slate-600">${st?`${st.admNo} • ${this.getClassName(st.classId)}`:''}</div>
+                            <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">${tpl.diplomaBody}</p>
+                            <div class="text-[11px] text-slate-500">Date Awarded: <b>${tpl.diplomaDate}</b></div>
+                            <div class="flex justify-center pt-2"><div id="doc-qrcode" class="p-2 bg-white border rounded-xl"></div></div>
+                            ${this.renderSignaturesBlock()}
+                        </div>
+                    `}
+                </div>
+
+                <!-- Editable Document Content Panel -->
+                ${this.docType === 'diploma' ? `
+                <div class="bg-white p-5 rounded-2xl border space-y-3 text-xs no-print">
+                    <h3 class="text-sm font-bold">Edit Diploma / Certificate Content</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="font-semibold">Diploma Title</label><input value="${tpl.diplomaTitle}" onchange="App.updateDocTpl('diplomaTitle',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Date Awarded</label><input type="date" value="${tpl.diplomaDate}" onchange="App.updateDocTpl('diplomaDate',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                    </div>
+                    <div><label class="font-semibold">Intro Line</label><input value="${tpl.diplomaIntro}" onchange="App.updateDocTpl('diplomaIntro',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                    <div><label class="font-semibold">Award Citation / Body Text</label><textarea rows="3" onchange="App.updateDocTpl('diplomaBody',this.value)" class="w-full mt-1 p-2 border rounded-xl">${tpl.diplomaBody}</textarea></div>
+                </div>` : this.docType === 'letter' ? `
+                <div class="bg-white p-5 rounded-2xl border space-y-3 text-xs no-print">
+                    <h3 class="text-sm font-bold">Edit Recommendation Letter Content</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="font-semibold">Letter Title</label><input value="${tpl.letterTitle}" onchange="App.updateDocTpl('letterTitle',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Date</label><input type="date" value="${tpl.letterDate}" onchange="App.updateDocTpl('letterDate',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                    </div>
+                    <div><label class="font-semibold">Salutation</label><input value="${tpl.letterSalutation}" onchange="App.updateDocTpl('letterSalutation',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                    <div><label class="font-semibold">Letter Body</label><textarea rows="4" onchange="App.updateDocTpl('letterBody',this.value)" class="w-full mt-1 p-2 border rounded-xl">${tpl.letterBody}</textarea></div>
+                    <div><label class="font-semibold">Closing Line</label><input value="${tpl.letterClosing}" onchange="App.updateDocTpl('letterClosing',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                </div>` : this.docType === 'transcript' ? `
+                <div class="bg-white p-5 rounded-2xl border space-y-3 text-xs no-print">
+                    <h3 class="text-sm font-bold">Edit Transcript Header & Remark</h3>
+                    <div><label class="font-semibold">Transcript Title</label><input value="${tpl.transcriptTitle}" onchange="App.updateDocTpl('transcriptTitle',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                    <div><label class="font-semibold">Footer Remark / Note</label><textarea rows="2" onchange="App.updateDocTpl('transcriptRemark',this.value)" class="w-full mt-1 p-2 border rounded-xl">${tpl.transcriptRemark}</textarea></div>
+                </div>` : ''}
+
+                <!-- Editable Settings Panel -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs no-print">
+                    <div class="bg-white p-5 rounded-2xl border space-y-3">
+                        <h3 class="text-sm font-bold">ID Card Front & Back Settings</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="font-semibold">Front Title</label><input value="${cfg.frontTitle}" onchange="App.updateIdCfg('frontTitle',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                            <div><label class="font-semibold">Valid Thru</label><input type="date" value="${cfg.validThru}" onchange="App.updateIdCfg('validThru',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                            <div><label class="font-semibold">Back Title</label><input value="${cfg.backTitle}" onchange="App.updateIdCfg('backTitle',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                            <div><label class="font-semibold">Card Color</label><input type="color" value="${cfg.accentColor}" onchange="App.updateIdCfg('accentColor',this.value)" class="w-full mt-1 h-9 border rounded-xl p-0.5"></div>
+                        </div>
+                        <div><label class="font-semibold">Back Return / Terms Text</label><textarea rows="2" onchange="App.updateIdCfg('backInstructions',this.value)" class="w-full mt-1 p-2 border rounded-xl">${cfg.backInstructions}</textarea></div>
+                        <div><label class="font-semibold">Back Emergency Contact</label><input value="${cfg.backEmergency||''}" onchange="App.updateIdCfg('backEmergency',this.value)" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <label class="flex items-center gap-2"><input type="checkbox" ${cfg.showLogoFront?'checked':''} onchange="App.updateIdCfg('showLogoFront',this.checked)">Logo on Front</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" ${cfg.showLogoBack?'checked':''} onchange="App.updateIdCfg('showLogoBack',this.checked)">Logo on Back</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" ${cfg.showPhotoFront?'checked':''} onchange="App.updateIdCfg('showPhotoFront',this.checked)">Photo on Front</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" ${cfg.showQrBack?'checked':''} onchange="App.updateIdCfg('showQrBack',this.checked)">QR Code on Back</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" ${cfg.showAdmNoFront?'checked':''} onchange="App.updateIdCfg('showAdmNoFront',this.checked)">ID Number Front</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" ${cfg.showSigBack?'checked':''} onchange="App.updateIdCfg('showSigBack',this.checked)">Signatures on Back</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" ${cfg.showClassFront?'checked':''} onchange="App.updateIdCfg('showClassFront',this.checked)">Class on Front</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" ${cfg.showDobFront?'checked':''} onchange="App.updateIdCfg('showDobFront',this.checked)">DOB on Front</label>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border space-y-3">
+                        <h3 class="text-sm font-bold">School Logo & Signatures (All Documents)</h3>
+                        <div class="p-3 bg-slate-50 rounded-xl border flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-white border flex items-center justify-center font-bold overflow-hidden shrink-0">${logoImg}</div>
+                            <div class="space-y-1">
+                                <div class="font-semibold">Upload School Logo</div>
+                                <input type="file" accept="image/*" onchange="App.uploadDocLogo(this)" class="text-[11px]">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold">Number of Signatures:</span>
+                            <div class="flex gap-2">
+                                <button onclick="App.db.schoolSetup.signatureCount=2;App.save();App.navigate('documents')" class="px-3 py-1 rounded-lg font-semibold ${sigCount===2?'btn-primary':'bg-slate-100'}">2 Signatures</button>
+                                <button onclick="App.db.schoolSetup.signatureCount=3;App.save();App.navigate('documents')" class="px-3 py-1 rounded-lg font-semibold ${sigCount===3?'btn-primary':'bg-slate-100'}">3 Signatures</button>
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            ${(s.signatures || []).slice(0, sigCount).map((sg, i) => `
+                                <div class="p-2.5 border rounded-xl space-y-1.5">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <input value="${sg.name||''}" placeholder="Signer Name" onchange="App.updateSignatureField(${i},'name',this.value)" class="p-1.5 border rounded-lg">
+                                        <input value="${sg.role||''}" placeholder="Title / Role" onchange="App.updateSignatureField(${i},'role',this.value)" class="p-1.5 border rounded-lg">
+                                    </div>
+                                    <input type="file" accept="image/*" onchange="App.uploadSignatureImg(this, ${i})" class="text-[11px]">
+                                </div>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        },
+
+        updateIdCfg(key, val) {
+            this.db.schoolSetup.idCardConfig[key] = val;
+            this.save();
+            this.navigate('documents');
+        },
+
+        updateDocTpl(key, val) {
+            if (!this.db.schoolSetup.docTemplates) this.db.schoolSetup.docTemplates = {};
+            this.db.schoolSetup.docTemplates[key] = val;
+            this.save();
+            this.navigate('documents');
+        },
+
+        updateSignatureField(idx, key, val) {
+            if (!this.db.schoolSetup.signatures[idx]) return;
+            this.db.schoolSetup.signatures[idx][key] = val;
+            this.save(); this.navigate('documents');
+        },
+
+        uploadSignatureImg(input, idx) {
+            const f = input.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = e => {
+                this.db.schoolSetup.signatures[idx].image = e.target.result;
+                this.save(); this.navigate('documents');
+                this.toast('Signature image uploaded!');
+            };
+            r.readAsDataURL(f);
+        },
+
+        uploadDocLogo(input) {
+            const f = input.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = e => {
+                this.db.schoolSetup.logoUrl = e.target.result;
+                this.save(); this.applyBranding(); this.navigate('documents');
+                this.toast('School logo updated across all documents!');
+            };
+            r.readAsDataURL(f);
+        },
+
+        renderDocQRCode() {
+            const el = document.getElementById('doc-qrcode');
+            if (!el || typeof QRCode === 'undefined') return;
+            el.innerHTML = '';
+            const st = this.getStudent(this.currentDocStudentId) || this.db.students[0];
+            new QRCode(el, { text: `${this.db.schoolSetup.name}|${st?st.admNo:'VERIFY'}|${st?st.name:'Student'}`, width: 88, height: 88 });
+        },
+
+        /* ==================== STAGE 16: USERS & PERMISSIONS ==================== */
+        view_users() {
+            const roles = Object.keys(this.db.rolePermissions);
+            const cu = this.currentUser || {};
+            return `<div class="space-y-6">
+                <div class="bg-white p-5 rounded-2xl border space-y-3">
+                    <h3 class="text-sm font-bold">Change My Login Details (Super Admin / Current User)</h3>
+                    <p class="text-xs text-slate-500">Update your display name, email address, or password anytime. Changes are saved immediately and persist across reloads.</p>
+                    <form onsubmit="App.updateMyCredentials(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
+                        <div><label class="font-semibold">Name</label><input id="my-cred-name" required value="${cu.name||''}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Email / Username</label><input id="my-cred-email" type="email" required value="${cu.email||''}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Password</label><input id="my-cred-pass" required minlength="4" value="${cu.password||''}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <button type="submit" class="py-2 px-4 rounded-xl btn-primary font-semibold">Save Login Details</button>
+                    </form>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border space-y-3">
+                    <h3 class="text-sm font-bold">Assign Attendance Taking Role (Administrator Control)</h3>
+                    <p class="text-xs text-slate-500">Select which roles are allowed to take, edit, and delete attendance records.</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        ${roles.map(r => {
+                            const isAdm = r === 'Super Administrator' || r === 'School Administrator';
+                            const cur = (this.db.rolePermissions[r] || {}).attendance;
+                            const checked = isAdm || cur === 'full' || cur === 'edit';
+                            return `<label class="flex items-center gap-2 p-2.5 rounded-xl border ${checked?'bg-emerald-50 border-emerald-200':'bg-slate-50'}">
+                                <input type="checkbox" ${checked?'checked':''} ${isAdm?'disabled':''} onchange="App.toggleRoleAttendance('${r}', this.checked)">
+                                <span class="font-semibold">${r}</span>
+                            </label>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border space-y-4">
+                    <h3 class="text-sm font-bold">All User Accounts (${this.db.users.length})</h3>
+                    <table class="w-full text-xs text-left"><thead class="border-b text-slate-500"><tr><th class="py-2">Name</th><th>Email</th><th>Password</th><th>Role</th><th>Action</th></tr></thead>
+                    <tbody class="divide-y">${this.db.users.map(u=>`<tr><td class="py-2.5 font-bold">${u.name}</td><td>${u.email}</td><td class="font-mono text-slate-500">${u.password}</td><td><span class="px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${u.role}</span></td><td>${u.id!==this.currentUser?.id?`<button onclick="App.deleteItem('users','${u.id}','user account','users')" class="text-red-600 font-semibold">Delete</button>`:'<span class="text-slate-400">Active</span>'}</td></tr>`).join('')}</tbody></table>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-sm font-bold">System Audit Log (${(this.db.auditLog||[]).length})</h3>
+                    </div>
+                    <div class="overflow-x-auto max-h-72 overflow-y-auto">
+                        <table class="w-full text-xs text-left">
+                            <thead class="border-b text-slate-500 sticky top-0 bg-white"><tr><th class="py-2">Time</th><th>User</th><th>Module</th><th>Action</th><th>Details</th></tr></thead>
+                            <tbody class="divide-y">${(this.db.auditLog||[]).map(l=>`<tr><td class="py-2 text-slate-500 whitespace-nowrap">${l.time}</td><td class="font-semibold">${l.user}</td><td>${l.module}</td><td><span class="px-2 py-0.5 rounded-full bg-slate-100 font-semibold">${l.action}</span></td><td>${l.details}</td></tr>`).join('')}</tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>`;
+        },
+
+        updateMyCredentials(e) {
+            e.preventDefault();
+            if (!this.currentUser) return;
+            const name = document.getElementById('my-cred-name').value.trim();
+            const email = document.getElementById('my-cred-email').value.trim();
+            const password = document.getElementById('my-cred-pass').value;
+            const target = this.db.users.find(u => u.id === this.currentUser.id);
+            if (!target) return;
+            target.name = name;
+            target.email = email;
+            target.password = password;
+            this.currentUser = target;
+            document.getElementById('user-name').textContent = name;
+            this.logAction('Security', 'Updated Credentials', `Updated login details for ${email}`);
+            this.save();
+            this.navigate('users');
+            this.toast('Your login details have been updated!');
+        },
+
+        saveOutsideDesign() {
+            this.db.schoolSetup.loginHeadline = document.getElementById('out-headline').value.trim();
+            this.db.schoolSetup.loginDescription = document.getElementById('out-desc').value.trim();
+            this.db.schoolSetup.loginBgStyle = document.getElementById('out-bg').value;
+            this.save();
+            this.applyBranding();
+            this.toast('Outside login view updated!');
+        },
+
+        /* ==================== MISSING CORE HELPERS ==================== */
+        deleteItem(collection, id, label, returnView) {
+            if (!this.db[collection]) return;
+            this.db[collection] = this.db[collection].filter(x => x.id !== id);
+            this.logAction(returnView || collection, 'Deleted', `Removed ${label || 'record'}`);
+            this.save();
+            if (returnView) this.navigate(returnView);
+            this.toast(`${label || 'Record'} deleted!`);
+        },
+
+        toggleRoleAttendance(role, checked) {
+            if (!this.db.rolePermissions[role]) this.db.rolePermissions[role] = {};
+            this.db.rolePermissions[role].attendance = checked ? 'full' : 'view';
+            this.logAction('Permissions', 'Attendance Role', `${role} attendance access set to ${checked ? 'full' : 'view'}`);
+            this.save();
+            this.toast(`${role} attendance access updated!`);
+        },
+
+        applyPrintSheetSize(sz) {
+            this.db.schoolSetup.printSheetSize = sz;
+            this.save();
+            let styleEl = document.getElementById('dynamic-page-size');
+            if (!styleEl) {
+                styleEl = document.createElement('style');
+                styleEl.id = 'dynamic-page-size';
+                document.head.appendChild(styleEl);
+            }
+            styleEl.textContent = `@media print { @page { size: ${sz}; margin: 12mm; } }`;
+            this.toast(`Print sheet size set to ${sz}`);
+        },
+
+        renderSignaturesBlock() {
+            const s = this.db.schoolSetup;
+            const sigCount = Number(s.signatureCount) === 3 ? 3 : 2;
+            const activeSigs = (s.signatures || []).slice(0, sigCount);
+            return `<div class="grid ${sigCount===3?'grid-cols-3':'grid-cols-2'} gap-6 pt-6 text-center text-[11px]">
+                ${activeSigs.map(sg => `<div class="flex flex-col items-center">
+                    <div class="h-12 flex items-end justify-center">${sg.image ? `<img src="${sg.image}" class="max-h-12 object-contain">` : ''}</div>
+                    <div class="w-full border-t border-slate-400 pt-1 font-bold text-slate-800">${sg.name || sg.role}</div>
+                    <div class="text-slate-500 text-[10px]">${sg.role}</div>
+                </div>`).join('')}
+            </div>`;
+        },
+
+        renderDashboardCharts() {
+            if (typeof Chart === 'undefined') return;
+            const subCanvas = document.getElementById('chart-subjects');
+            if (subCanvas) {
+                const labels = this.db.subjects.map(s => s.name);
+                const data = this.db.subjects.map(sub => {
+                    const gs = this.db.grades.filter(g => g.subjectId === sub.id);
+                    return gs.length ? Number((gs.reduce((a,b)=>a+Number(b.ca)+Number(b.exam),0)/gs.length).toFixed(1)) : 0;
+                });
+                this.charts.subjects = new Chart(subCanvas, {
+                    type: 'bar',
+                    data: { labels, datasets: [{ label: 'Average %', data, backgroundColor: '#2563eb', borderRadius: 8 }] },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+                });
+            }
+            const grCanvas = document.getElementById('chart-grades');
+            if (grCanvas) {
+                const counts = {};
+                this.db.schoolSetup.gradingScale.forEach(sc => counts[sc.grade] = 0);
+                this.db.grades.forEach(g => {
+                    const gr = this.calcGrade(Number(g.ca)+Number(g.exam)).grade;
+                    counts[gr] = (counts[gr] || 0) + 1;
+                });
+                this.charts.grades = new Chart(grCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: this.db.schoolSetup.gradingScale.map(sc => `${sc.grade} (${sc.min}-${sc.max}%)`),
+                        datasets: [{ data: this.db.schoolSetup.gradingScale.map(sc => counts[sc.grade] || 0), backgroundColor: this.db.schoolSetup.gradingScale.map(sc => sc.color) }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        },
+
+        /* ==================== STAGE 2: SCHOOL SETUP & GRADING ==================== */
+        view_setup() {
+            const s = this.db.schoolSetup;
+            return `<div class="space-y-6">
+                <form onsubmit="App.saveSchoolSetup(event)" class="bg-white p-5 rounded-2xl border space-y-4 text-xs">
+                    <h3 class="text-sm font-bold">School Profile & Active Session</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div><label class="font-semibold">School Name</label><input id="st-name" value="${s.name}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Motto</label><input id="st-motto" value="${s.motto}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Currency Symbol</label><input id="st-cur" value="${s.currency}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Phone</label><input id="st-phone" value="${s.phone}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Email</label><input id="st-email" value="${s.email}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Address</label><input id="st-addr" value="${s.address}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Active Session</label><input id="st-sess" value="${s.activeSession}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                        <div><label class="font-semibold">Active Term</label><select id="st-term" class="w-full mt-1 p-2 border rounded-xl">${s.terms.map(t=>`<option ${t===s.activeTerm?'selected':''}>${t}</option>`).join('')}</select></div>
+                    </div>
+                    <button type="submit" class="px-4 py-2 rounded-xl btn-primary font-semibold">Save School Setup</button>
+                </form>
+
+                <div class="bg-white p-5 rounded-2xl border space-y-4 text-xs">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-sm font-bold">Editable Grading System & Color Rules</h3>
+                            <p class="text-[11px] text-slate-500">Any score matching a range automatically displays in the color you pick (e.g. red below 70).</p>
+                        </div>
+                        <button onclick="App.openGradeScaleModal()" class="px-3 py-1.5 rounded-xl btn-primary font-semibold">+ Add Grade Level</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="border-b text-slate-500"><tr><th class="py-2">Grade</th><th>Min %</th><th>Max %</th><th>GPA</th><th>Remark</th><th>Color</th><th>Action</th></tr></thead>
+                            <tbody class="divide-y">
+                                ${s.gradingScale.map((g,i)=>`<tr>
+                                    <td class="py-2.5"><span class="px-2.5 py-0.5 rounded-full text-white font-bold" style="background:${g.color}">${g.grade}</span></td>
+                                    <td>${g.min}</td><td>${g.max}</td><td>${g.gpa}</td><td>${g.remark}</td>
+                                    <td><input type="color" value="${g.color}" onchange="App.db.schoolSetup.gradingScale[${i}].color=this.value;App.save();App.navigate('setup')" class="w-8 h-6 border rounded"></td>
+                                    <td><button onclick="App.db.schoolSetup.gradingScale.splice(${i},1);App.save();App.navigate('setup')" class="text-red-600 font-semibold">Delete</button></td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>`;
+        },
+
+        saveSchoolSetup(e) {
+            e.preventDefault();
+            const s = this.db.schoolSetup;
+            s.name = document.getElementById('st-name').value.trim();
+            s.motto = document.getElementById('st-motto').value.trim();
+            s.currency = document.getElementById('st-cur').value.trim() || '$';
+            s.phone = document.getElementById('st-phone').value.trim();
+            s.email = document.getElementById('st-email').value.trim();
+            s.address = document.getElementById('st-addr').value.trim();
+            s.activeSession = document.getElementById('st-sess').value.trim();
+            s.activeTerm = document.getElementById('st-term').value;
+            this.save(); this.applyBranding(); this.toast('School setup saved!');
+        },
+
+        openGradeScaleModal() {
+            this.openModal(`<form onsubmit="App.saveGradeScaleItem(event)" class="p-6 space-y-3 text-xs">
+                <h3 class="text-base font-bold">Add Grade Level</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="gs-grade" required placeholder="Letter (e.g. D)" class="p-2 border rounded-xl">
+                    <input id="gs-gpa" type="number" step="0.1" value="1.0" placeholder="GPA" class="p-2 border rounded-xl">
+                    <input id="gs-min" type="number" required placeholder="Min %" class="p-2 border rounded-xl">
+                    <input id="gs-max" type="number" required placeholder="Max %" class="p-2 border rounded-xl">
+                </div>
+                <input id="gs-remark" required placeholder="Remark (e.g. Pass)" class="w-full p-2 border rounded-xl">
+                <div><label class="font-semibold">Badge Color</label><input id="gs-color" type="color" value="#dc2626" class="w-full h-9 mt-1 border rounded-xl p-0.5"></div>
+                <button class="w-full py-2 rounded-xl btn-primary font-semibold">Add Grade Level</button>
+            </form>`, 'max-w-md');
+        },
+
+        saveGradeScaleItem(e) {
+            e.preventDefault();
+            this.db.schoolSetup.gradingScale.push({
+                grade: document.getElementById('gs-grade').value.trim().toUpperCase(),
+                min: Number(document.getElementById('gs-min').value),
+                max: Number(document.getElementById('gs-max').value),
+                gpa: Number(document.getElementById('gs-gpa').value),
+                remark: document.getElementById('gs-remark').value.trim(),
+                color: document.getElementById('gs-color').value
+            });
+            this.save(); this.closeModal(); this.navigate('setup'); this.toast('Grade level added!');
+        },
+
+        /* ==================== STAGE 3: ADMISSIONS ==================== */
+        view_admissions() {
+            return `<div class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border flex justify-between items-center">
+                    <h3 class="text-sm font-bold">Student Admissions (${this.db.admissions.length})</h3>
+                    <button onclick="App.openAdmissionModal()" class="px-4 py-2 rounded-xl btn-primary text-xs font-semibold">+ New Admission</button>
+                </div>
+                <div class="bg-white rounded-2xl border overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="border-b bg-slate-50 text-slate-500"><tr><th class="p-3">Applicant</th><th>Target Class</th><th>Previous School</th><th>Parents</th><th>Login Email</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody class="divide-y">
+                            ${this.db.admissions.map(a=>`<tr>
+                                <td class="p-3"><div class="font-bold">${a.name}</div><div class="text-[11px] text-slate-500">${a.gender} • DOB: ${a.dob}</div></td>
+                                <td>${this.getClassName(a.targetClass)}</td>
+                                <td>${a.prevSchool}<div class="text-[10px] text-slate-400">${a.prevAddress||''}</div></td>
+                                <td>F: ${a.fatherName} (${a.fatherPhone})<br>M: ${a.motherName} (${a.motherPhone})</td>
+                                <td>${a.email}</td>
+                                <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${a.status==='Approved'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-800'}">${a.status}</span></td>
+                                <td class="space-x-2 whitespace-nowrap">
+                                    ${a.status==='Pending'?`<button onclick="App.approveAdmission('${a.id}')" class="text-emerald-600 font-semibold">Approve</button>`:''}
+                                    <button onclick="App.deleteItem('admissions','${a.id}','admission','admissions')" class="text-red-600 font-semibold">Delete</button>
+                                </td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>`;
+        },
+
+        openAdmissionModal() {
+            this.openModal(`<form onsubmit="App.saveAdmission(event)" class="p-6 space-y-3 text-xs">
+                <h3 class="text-base font-bold">New Student Admission Form</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="adm-name" required placeholder="Student Full Name" class="p-2 border rounded-xl">
+                    <select id="adm-gender" class="p-2 border rounded-xl"><option>Female</option><option>Male</option></select>
+                    <input id="adm-dob" type="date" required class="p-2 border rounded-xl">
+                    <select id="adm-class" class="p-2 border rounded-xl">${this.db.classes.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select>
+                    <input id="adm-addr" placeholder="Residential Address" class="p-2 border rounded-xl sm:col-span-2">
+                    <input id="adm-prev" placeholder="Previous School Name" class="p-2 border rounded-xl">
+                    <input id="adm-prev-addr" placeholder="Previous School Address" class="p-2 border rounded-xl">
+                    <input id="adm-fn" placeholder="Father's Name" class="p-2 border rounded-xl">
+                    <input id="adm-fp" placeholder="Father's Phone" class="p-2 border rounded-xl">
+                    <input id="adm-mn" placeholder="Mother's Name" class="p-2 border rounded-xl">
+                    <input id="adm-mp" placeholder="Mother's Phone" class="p-2 border rounded-xl">
+                    <input id="adm-email" type="email" required placeholder="Login Email" class="p-2 border rounded-xl">
+                    <input id="adm-pass" required placeholder="Login Password" class="p-2 border rounded-xl">
+                </div>
+                <button class="w-full py-2.5 rounded-xl btn-primary font-semibold">Submit Admission</button>
+            </form>`);
+        },
+
+        saveAdmission(e) {
+            e.preventDefault();
+            this.db.admissions.unshift({
+                id: 'a'+Date.now(),
+                name: document.getElementById('adm-name').value.trim(),
+                gender: document.getElementById('adm-gender').value,
+                dob: document.getElementById('adm-dob').value,
+                targetClass: document.getElementById('adm-class').value,
+                address: document.getElementById('adm-addr').value.trim(),
+                prevSchool: document.getElementById('adm-prev').value.trim(),
+                prevAddress: document.getElementById('adm-prev-addr').value.trim(),
+                fatherName: document.getElementById('adm-fn').value.trim(),
+                fatherPhone: document.getElementById('adm-fp').value.trim(),
+                motherName: document.getElementById('adm-mn').value.trim(),
+                motherPhone: document.getElementById('adm-mp').value.trim(),
+                email: document.getElementById('adm-email').value.trim(),
+                password: document.getElementById('adm-pass').value,
+                status: 'Pending'
+            });
+            this.save(); this.closeModal(); this.navigate('admissions'); this.toast('Admission submitted!');
+        },
+
+        approveAdmission(id) {
+            const a = this.db.admissions.find(x=>x.id===id); if (!a) return;
+            a.status = 'Approved';
+            const stId = 's'+Date.now();
+            const admNo = `EDU-${new Date().getFullYear()}-${String(this.db.students.length+1).padStart(3,'0')}`;
+            this.db.students.push({ id:stId, admNo, name:a.name, gender:a.gender, dob:a.dob, classId:a.targetClass, address:a.address, fatherName:a.fatherName, motherName:a.motherName, phone:a.fatherPhone||a.motherPhone, email:a.email, status:'Active', photo:'' });
+            this.db.users.push({ id:'u'+Date.now(), name:a.name, email:a.email, password:a.password, role:'Student', refId:stId, photo:'' });
+            this.save(); this.navigate('admissions'); this.toast(`${a.name} approved & enrolled!`);
+        },
+
+        /* ==================== STAGE 4: STUDENTS ==================== */
+        view_students() {
+            let list = [...this.db.students];
+            if (this.studentClassFilter !== 'all') list = list.filter(s => s.classId === this.studentClassFilter);
+            if (this.studentSort === 'alpha-asc') list.sort((a,b)=>a.name.localeCompare(b.name));
+            else if (this.studentSort === 'alpha-desc') list.sort((a,b)=>b.name.localeCompare(a.name));
+            else if (this.studentSort === 'admno') list.sort((a,b)=>a.admNo.localeCompare(b.admNo));
+            return `<div class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-2 text-xs">
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <select onchange="App.studentClassFilter=this.value;App.navigate('students')" class="p-2 border rounded-xl font-semibold">
+                            <option value="all" ${this.studentClassFilter==='all'?'selected':''}>All Classes</option>
+                            ${this.db.classes.map(c=>`<option value="${c.id}" ${this.studentClassFilter===c.id?'selected':''}>${c.name}</option>`).join('')}
+                        </select>
+                        <select onchange="App.studentSort=this.value;App.navigate('students')" class="p-2 border rounded-xl font-semibold">
+                            <option value="alpha-asc" ${this.studentSort==='alpha-asc'?'selected':''}>Sort: A–Z</option>
+                            <option value="alpha-desc" ${this.studentSort==='alpha-desc'?'selected':''}>Sort: Z–A</option>
+                            <option value="admno" ${this.studentSort==='admno'?'selected':''}>Sort: Admission No.</option>
+                        </select>
+                    </div>
+                    <button onclick="App.openStudentModal()" class="px-4 py-2 rounded-xl btn-primary font-semibold">+ Add Student</button>
+                </div>
+                <div class="bg-white rounded-2xl border overflow-x-auto">
+                    <table class="w-full text-xs text-left">
+                        <thead class="border-b bg-slate-50 text-slate-500"><tr><th class="p-3">Student</th><th>ID No.</th><th>Class</th><th>Parents / Phone</th><th>Email</th><th>Action</th></tr></thead>
+                        <tbody class="divide-y">
+                            ${list.map(s=>`<tr>
+                                <td class="p-3 font-bold">${s.name}<div class="text-[10px] font-normal text-slate-400">${s.gender} • DOB: ${s.dob}</div></td>
+                                <td>${s.admNo}</td>
+                                <td>${this.getClassName(s.classId)}</td>
+                                <td>${s.fatherName||'-'} / ${s.motherName||'-'}<div class="text-[10px] text-slate-500">${s.phone||''}</div></td>
+                                <td>${s.email||''}</td>
+                                <td class="space-x-2 whitespace-nowrap">
+                                    <button onclick="App.currentReportStudentId='${s.id}';App.navigate('reportcard')" class="text-blue-600 font-semibold">Report</button>
+                                    <button onclick="App.deleteItem('students','${s.id}','student','students')" class="text-red-600 font-semibold">Delete</button>
+                                </td>
+                            </tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>`;
+        },
+
+        openStudentModal() {
+            this.openModal(`<form onsubmit="App.saveStudent(event)" class="p-6 space-y-3 text-xs">
+                <h3 class="text-base font-bold">Add Student</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="stu-name" required placeholder="Full Name" class="p-2 border rounded-xl">
+                    <select id="stu-gender" class="p-2 border rounded-xl"><option>Female</option><option>Male</option></select>
+                    <input id="stu-dob" type="date" required class="p-2 border rounded-xl">
+                    <select id="stu-class" class="p-2 border rounded-xl">${this.db.classes.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select>
+                    <input id="stu-phone" placeholder="Phone Number" class="p-2 border rounded-xl">
+                    <input id="stu-email" type="email" required placeholder="Login Email" class="p-2 border rounded-xl">
+                    <input id="stu-pass" required value="student123" placeholder="Login Password" class="p-2 border rounded-xl">
+                    <input id="stu-addr" placeholder="Address" class="p-2 border rounded-xl">
+                </div>
+                <button class="w-full py-2 rounded-xl btn-primary font-semibold">Save Student</button>
+            </form>`, 'max-w-lg');
+        },
+
+        saveStudent(e) {
+            e.preventDefault();
+            const id = 's'+Date.now();
+            const name = document.getElementById('stu-name').value.trim();
+            const email = document.getElementById('stu-email').value.trim();
+            const pass = document.getElementById('stu-pass').value;
+            const admNo = `EDU-${new Date().getFullYear()}-${String(this.db.students.length+1).padStart(3,'0')}`;
+            this.db.students.push({ id, admNo, name, gender:document.getElementById('stu-gender').value, dob:document.getElementById('stu-dob').value, classId:document.getElementById('stu-class').value, phone:document.getElementById('stu-phone').value.trim(), email, address:document.getElementById('stu-addr').value.trim(), status:'Active', photo:'' });
+            this.db.users.push({ id:'u'+Date.now(), name, email, password:pass, role:'Student', refId:id, photo:'' });
+            this.save(); this.closeModal(); this.navigate('students'); this.toast('Student added!');
+        },
+
+        /* ==================== STAGE 5: TEACHERS ==================== */
+        view_teachers() {
+            return `<div class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border flex justify-between items-center">
+                    <h3 class="text-sm font-bold">Teachers (${this.db.teachers.length})</h3>
+                    <button onclick="App.openTeacherModal()" class="px-4 py-2 rounded-xl btn-primary text-xs font-semibold">+ Add Teacher</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${this.db.teachers.map(t=>`<div class="bg-white p-5 rounded-2xl border space-y-2 text-xs">
+                        <div class="flex justify-between items-start">
+                            <div><div class="text-sm font-bold text-slate-900">${t.name}</div><div class="text-slate-500">${t.qualification||''} • ${t.email}</div></div>
+                            <button onclick="App.deleteItem('teachers','${t.id}','teacher','teachers')" class="text-red-600 font-semibold">Delete</button>
+                        </div>
+                        <div><b>Phone:</b> ${t.phone||'-'} • <b>DOB:</b> ${t.dob||'-'}</div>
+                        <div><b>Classes:</b> ${(t.assignedClasses||[]).map(id=>this.getClassName(id)).join(', ') || 'None'}</div>
+                        <div><b>Subjects:</b> ${(t.assignedSubjects||[]).map(id=>this.getSubjectName(id)).join(', ') || 'None'}</div>
+                    </div>`).join('')}
+                </div>
+            </div>`;
+        },
+
+        openTeacherModal() {
+            this.openModal(`<form onsubmit="App.saveTeacher(event)" class="p-6 space-y-3 text-xs">
+                <h3 class="text-base font-bold">Add Teacher & Assign Classes/Subjects</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="tch-name" required placeholder="Full Name" class="p-2 border rounded-xl">
+                    <input id="tch-qual" placeholder="Qualification" class="p-2 border rounded-xl">
+                    <input id="tch-dob" type="date" class="p-2 border rounded-xl">
+                    <input id="tch-phone" placeholder="Phone Number" class="p-2 border rounded-xl">
+                    <input id="tch-email" type="email" required placeholder="Login Email" class="p-2 border rounded-xl">
+                    <input id="tch-pass" required value="teacher123" placeholder="Login Password" class="p-2 border rounded-xl">
+                </div>
+                <div><div class="font-semibold mb-1">Assign Classes</div><div class="flex flex-wrap gap-2">${this.db.classes.map(c=>`<label class="px-2 py-1 border rounded-lg flex items-center gap-1"><input type="checkbox" class="tch-cls" value="${c.id}">${c.name}</label>`).join('')}</div></div>
+                <div><div class="font-semibold mb-1">Assign Subjects</div><div class="flex flex-wrap gap-2">${this.db.subjects.map(s=>`<label class="px-2 py-1 border rounded-lg flex items-center gap-1"><input type="checkbox" class="tch-sub" value="${s.id}">${s.name}</label>`).join('')}</div></div>
+                <button class="w-full py-2 rounded-xl btn-primary font-semibold">Save Teacher</button>
+            </form>`, 'max-w-lg');
+        },
+
+        saveTeacher(e) {
+            e.preventDefault();
+            const id = 't'+Date.now();
+            const name = document.getElementById('tch-name').value.trim();
+            const email = document.getElementById('tch-email').value.trim();
+            const pass = document.getElementById('tch-pass').value;
+            const assignedClasses = [...document.querySelectorAll('.tch-cls:checked')].map(el=>el.value);
+            const assignedSubjects = [...document.querySelectorAll('.tch-sub:checked')].map(el=>el.value);
+            this.db.teachers.push({ id, name, qualification:document.getElementById('tch-qual').value.trim(), dob:document.getElementById('tch-dob').value, phone:document.getElementById('tch-phone').value.trim(), email, assignedClasses, assignedSubjects, photo:'' });
+            this.db.users.push({ id:'u'+Date.now(), name, email, password:pass, role:'Teacher', refId:id, photo:'' });
+            this.save(); this.closeModal(); this.navigate('teachers'); this.toast('Teacher added!');
+        },
+
+        /* ==================== STAGE 6: STAFF ==================== */
+        view_staff() {
+            return `<div class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border flex justify-between items-center">
+                    <h3 class="text-sm font-bold">Other Staff (${this.db.staff.length})</h3>
+                    <button onclick="App.openStaffModal()" class="px-4 py-2 rounded-xl btn-primary text-xs font-semibold">+ Add Staff</button>
+                </div>
+                <div class="bg-white rounded-2xl border overflow-x-auto">
+                    <table class="w-full text-xs text-left"><thead class="border-b bg-slate-50"><tr><th class="p-3">Name</th><th>Role</th><th>Phone</th><th>Email</th><th>Action</th></tr></thead>
+                    <tbody class="divide-y">${this.db.staff.map(s=>`<tr><td class="p-3 font-bold">${s.name}</td><td>${s.role}</td><td>${s.phone||''}</td><td>${s.email||''}</td><td><button onclick="App.deleteItem('staff','${s.id}','staff member','staff')" class="text-red-600 font-semibold">Delete</button></td></tr>`).join('')}</tbody></table>
+                </div>
+            </div>`;
+        },
+
+        openStaffModal() {
+            this.openModal(`<form onsubmit="App.saveStaff(event)" class="p-6 space-y-3 text-xs">
+                <h3 class="text-base font-bold">Add Staff Member</h3>
+                <input id="sf-name" required placeholder="Full Name" class="w-full p-2 border rounded-xl">
+                <input id="sf-role" required placeholder="Position (e.g. Librarian)" class="w-full p-2 border rounded-xl">
+                <input id="sf-phone" placeholder="Phone Number" class="w-full p-2 border rounded-xl">
+                <input id="sf-email" type="email" required placeholder="Email" class="w-full p-2 border rounded-xl">
+                <button class="w-full py-2 rounded-xl btn-primary font-semibold">Save Staff</button>
+            </form>`, 'max-w-md');
+        },
+
+        saveStaff(e) {
+            e.preventDefault();
+            this.db.staff.push({ id:'st'+Date.now(), name:document.getElementById('sf-name').value.trim(), role:document.getElementById('sf-role').value.trim(), phone:document.getElementById('sf-phone').value.trim(), email:document.getElementById('sf-email').value.trim(), photo:'' });
+            this.save(); this.closeModal(); this.navigate('staff'); this.toast('Staff member added!');
+        },
+
+        /* ==================== STAGE 7: ACADEMICS (CLASSES & SUBJECTS) ==================== */
+        view_academics() {
+            return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+                <div class="bg-white p-5 rounded-2xl border space-y-3">
+                    <div class="flex justify-between items-center"><h3 class="text-sm font-bold">Classes (${this.db.classes.length})</h3><button onclick="App.openClassModal()" class="px-3 py-1.5 rounded-xl btn-primary font-semibold">+ Add Class</button></div>
+                    <table class="w-full text-left"><thead class="border-b"><tr><th class="py-2">Class Name</th><th>Department</th><th>Action</th></tr></thead>
+                    <tbody class="divide-y">${this.db.classes.map(c=>`<tr><td class="py-2 font-bold">${c.name}</td><td>${c.department||'-'}</td><td><button onclick="App.deleteItem('classes','${c.id}','class','academics')" class="text-red-600 font-semibold">Delete</button></td></tr>`).join('')}</tbody></table>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border space-y-3">
+                    <div class="flex justify-between items-center"><h3 class="text-sm font-bold">Subjects (${this.db.subjects.length})</h3><button onclick="App.openSubjectModal()" class="px-3 py-1.5 rounded-xl btn-primary font-semibold">+ Add Subject</button></div>
+                    <table class="w-full text-left"><thead class="border-b"><tr><th class="py-2">Subject</th><th>Code</th><th>Credits</th><th>Action</th></tr></thead>
+                    <tbody class="divide-y">${this.db.subjects.map(s=>`<tr><td class="py-2 font-bold">${s.name}</td><td>${s.code}</td><td>${s.credits}</td><td><button onclick="App.deleteItem('subjects','${s.id}','subject','academics')" class="text-red-600 font-semibold">Delete</button></td></tr>`).join('')}</tbody></table>
+                </div>
+            </div>`;
+        },
+
+        openClassModal() {
+            this.openModal(`<form onsubmit="App.saveClass(event)" class="p-6 space-y-3 text-xs"><h3 class="text-base font-bold">Add Class</h3><input id="cls-name" required placeholder="e.g. Grade 12 - B" class="w-full p-2 border rounded-xl"><input id="cls-dept" placeholder="Department (e.g. Science)" class="w-full p-2 border rounded-xl"><button class="w-full py-2 rounded-xl btn-primary font-semibold">Add Class</button></form>`, 'max-w-sm');
+        },
+        saveClass(e) {
+            e.preventDefault();
+            this.db.classes.push({ id:'c'+Date.now(), name:document.getElementById('cls-name').value.trim(), department:document.getElementById('cls-dept').value.trim() });
+            this.save(); this.closeModal(); this.navigate('academics'); this.toast('Class added!');
+        },
+        openSubjectModal() {
+            this.openModal(`<form onsubmit="App.saveSubject(event)" class="p-6 space-y-3 text-xs"><h3 class="text-base font-bold">Add Subject</h3><input id="sub-name" required placeholder="Subject Name" class="w-full p-2 border rounded-xl"><input id="sub-code" required placeholder="Code (e.g. CHM101)" class="w-full p-2 border rounded-xl"><input id="sub-cred" type="number" value="3" class="w-full p-2 border rounded-xl"><button class="w-full py-2 rounded-xl btn-primary font-semibold">Add Subject</button></form>`, 'max-w-sm');
+        },
+        saveSubject(e) {
+            e.preventDefault();
+            this.db.subjects.push({ id:'sub'+Date.now(), name:document.getElementById('sub-name').value.trim(), code:document.getElementById('sub-code').value.trim(), credits:Number(document.getElementById('sub-cred').value)||3 });
+            this.save(); this.closeModal(); this.navigate('academics'); this.toast('Subject added!');
+        },
+
+        /* ==================== STAGE 8: ATTENDANCE ==================== */
+        view_attendance() {
+            const canTake = this.canEdit('attendance');
+            const dt = this.attDate || new Date().toISOString().slice(0,10);
+            const cls = this.attClass || (this.db.classes[0] && this.db.classes[0].id);
+            const students = this.db.students.filter(s => s.classId === cls);
+            return `<div class="space-y-4 text-xs">
+                <div class="bg-white p-4 rounded-2xl border flex flex-wrap gap-2 items-center justify-between">
+                    <div class="flex flex-wrap gap-2">
+                        <input type="date" value="${dt}" onchange="App.attDate=this.value;App.navigate('attendance')" class="p-2 border rounded-xl">
+                        <select onchange="App.attClass=this.value;App.navigate('attendance')" class="p-2 border rounded-xl font-semibold">${this.db.classes.map(c=>`<option value="${c.id}" ${c.id===cls?'selected':''}>${c.name}</option>`).join('')}</select>
+                    </div>
+                    <span class="px-3 py-1 rounded-full ${canTake?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'} font-semibold">${canTake?'Click status to mark':'View Only'}</span>
+                </div>
+                <div class="bg-white rounded-2xl border overflow-x-auto">
+                    <table class="w-full text-left"><thead class="border-b bg-slate-50"><tr><th class="p-3">Student</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody class="divide-y">${students.map(s=>{
+                        const rec = this.db.attendance.find(a=>a.date===dt && a.studentId===s.id);
+                        const st = rec ? rec.status : 'Present';
+                        const badge = st==='Present'?'bg-emerald-100 text-emerald-700':st==='Late'?'bg-amber-100 text-amber-800':'bg-red-100 text-red-700';
+                        return `<tr><td class="p-3 font-bold">${s.name}</td><td><button ${canTake?`onclick="App.toggleAttendance('${dt}','${cls}','${s.id}')"`:''} class="px-3 py-1 rounded-full font-bold ${badge}">${st}</button></td><td>${rec&&canTake?`<button onclick="App.deleteItem('attendance','${rec.id}','attendance record','attendance')" class="text-red-600 font-semibold">Delete</button>`:'-'}</td></tr>`;
+                    }).join('')}</tbody></table>
+                </div>
+            </div>`;
+        },
+
+        toggleAttendance(date, classId, studentId) {
+            const order = ['Present','Late','Absent'];
+            let rec = this.db.attendance.find(a=>a.date===date && a.studentId===studentId);
+            if (!rec) { rec = { id:'att'+Date.now(), date, classId, studentId, status:'Late', note:'' }; this.db.attendance.push(rec); }
+            else { rec.status = order[(order.indexOf(rec.status)+1)%order.length]; }
+            this.save(); this.navigate('attendance');
+        },
+
+        /* ==================== STAGE 9: MASTER GRADE SHEET ==================== */
+        view_mastersheet() {
+            const scope = this.getTeacherScope();
+            const classes = scope ? this.db.classes.filter(c=>scope.assignedClasses.includes(c.id)) : this.db.classes;
+            const subjects = scope ? this.db.subjects.filter(s=>scope.assignedSubjects.includes(s.id)) : this.db.subjects;
+            const cls = this.msClass || (classes[0] && classes[0].id);
+            const sub = this.msSub || (subjects[0] && subjects[0].id);
+            const term = this.db.schoolSetup.activeTerm;
+            const students = this.db.students.filter(s=>s.classId===cls);
+            return `<div class="space-y-4 text-xs">
+                <div class="bg-white p-4 rounded-2xl border flex flex-wrap gap-2 items-center">
+                    <select onchange="App.msClass=this.value;App.navigate('mastersheet')" class="p-2 border rounded-xl font-semibold">${classes.map(c=>`<option value="${c.id}" ${c.id===cls?'selected':''}>${c.name}</option>`).join('')}</select>
+                    <select onchange="App.msSub=this.value;App.navigate('mastersheet')" class="p-2 border rounded-xl font-semibold">${subjects.map(s=>`<option value="${s.id}" ${s.id===sub?'selected':''}>${s.name}</option>`).join('')}</select>
+                    <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold">${term} • Auto-saves to Report Card</span>
+                </div>
+                <div class="bg-white rounded-2xl border overflow-x-auto">
+                    <table class="w-full text-left"><thead class="border-b bg-slate-50"><tr><th class="p-3">Student</th><th>CA (30)</th><th>Exam (70)</th><th>Total</th><th>Grade</th></tr></thead>
+                    <tbody class="divide-y">${students.map(s=>{
+                        const g = this.db.grades.find(x=>x.studentId===s.id && x.subjectId===sub && x.term===term) || { ca:0, exam:0 };
+                        const tot = Number(g.ca)+Number(g.exam);
+                        const gr = this.calcGrade(tot);
+                        return `<tr><td class="p-3 font-bold">${s.name}</td>
+                            <td><input type="number" min="0" max="30" value="${g.ca}" onchange="App.updateMasterGrade('${s.id}','${cls}','${sub}','ca',this.value)" class="w-20 p-1.5 border rounded-lg"></td>
+                            <td><input type="number" min="0" max="70" value="${g.exam}" onchange="App.updateMasterGrade('${s.id}','${cls}','${sub}','exam',this.value)" class="w-20 p-1.5 border rounded-lg"></td>
+                            <td class="font-bold">${tot}%</td>
+                            <td><span class="px-2.5 py-0.5 rounded-full text-white font-bold" style="background:${gr.color}">${gr.grade}</span></td></tr>`;
+                    }).join('')}</tbody></table>
+                </div>
+            </div>`;
+        },
+
+        updateMasterGrade(studentId, classId, subjectId, field, val) {
+            const term = this.db.schoolSetup.activeTerm;
+            let g = this.db.grades.find(x=>x.studentId===studentId && x.subjectId===subjectId && x.term===term);
+            if (!g) { g = { id:'g'+Date.now(), studentId, classId, subjectId, term, ca:0, exam:0 }; this.db.grades.push(g); }
+            g[field] = Number(val) || 0;
+            this.save(); this.navigate('mastersheet'); this.toast('Grade synced to Report Card!');
+        },
+
+        /* ==================== STAGE 10: GRADES & RANKING ==================== */
+        view_grades() {
+            const scope = this.getTeacherScope();
+            let list = [...this.db.grades];
+            if (scope) list = list.filter(g=>scope.assignedClasses.includes(g.classId) && scope.assignedSubjects.includes(g.subjectId));
+            return `<div class="bg-white rounded-2xl border overflow-x-auto text-xs">
+                <table class="w-full text-left"><thead class="border-b bg-slate-50"><tr><th class="p-3">Student</th><th>Class</th><th>Subject</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th><th>Position</th><th>Action</th></tr></thead>
+                <tbody class="divide-y">${list.map(g=>{
+                    const st = this.getStudent(g.studentId);
+                    const tot = Number(g.ca)+Number(g.exam);
+                    const gr = this.calcGrade(tot);
+                    const rk = st ? this.getClassRank(st.id, st.classId, g.term) : { label:'-' };
+                    return `<tr><td class="p-3 font-bold">${st?st.name:'-'}</td><td>${this.getClassName(g.classId)}</td><td>${this.getSubjectName(g.subjectId)}</td><td>${g.ca}</td><td>${g.exam}</td><td class="font-bold">${tot}%</td><td><span class="px-2 py-0.5 rounded-full text-white font-bold" style="background:${gr.color}">${gr.grade}</span></td><td>${rk.label}</td><td><button onclick="App.deleteItem('grades','${g.id}','grade','grades')" class="text-red-600 font-semibold">Delete</button></td></tr>`;
+                }).join('')}</tbody></table>
+            </div>`;
+        },
+
+        /* ==================== STAGE 10B: REPORT CARDS ==================== */
+        view_reportcard() {
+            const s = this.db.schoolSetup;
+            const isStudent = this.currentUser?.role === 'Student';
+            const st = isStudent ? (this.getStudent(this.currentUser.refId) || this.db.students[0]) : (this.getStudent(this.currentReportStudentId) || this.db.students[0]);
+            if (!st) return `<div class="p-6 bg-white rounded-2xl border">No student found.</div>`;
+            const grades = this.db.grades.filter(g=>g.studentId===st.id && g.term===s.activeTerm);
+            const rk = this.getClassRank(st.id, st.classId, s.activeTerm);
+            const overall = this.calcGrade(rk.avg);
+            return `<div class="space-y-4">
+                <div class="bg-white p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-2 no-print text-xs">
+                    <div class="flex flex-wrap gap-2 items-center">
+                        ${!isStudent ? `<select onchange="App.currentReportStudentId=this.value;App.navigate('reportcard')" class="p-2 border rounded-xl font-semibold">${this.db.students.map(x=>`<option value="${x.id}" ${x.id===st.id?'selected':''}>${x.name} (${this.getClassName(x.classId)})</option>`).join('')}</select>` : `<span class="font-bold">My Official Report Card</span>`}
+                        <select onchange="App.applyPrintSheetSize(this.value)" class="p-2 border rounded-xl font-semibold">${['A4','Letter','Legal','A5'].map(sz=>`<option value="${sz}" ${(s.printSheetSize||'A4')===sz?'selected':''}>Sheet: ${sz}</option>`).join('')}</select>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="App.downloadHtmlDoc('Report_Card_${st.name.replace(/\s+/g,'_')}', document.getElementById('rc-print').outerHTML)" class="px-3 py-1.5 rounded-xl border bg-white font-semibold">Download</button>
+                        <button onclick="window.print()" class="px-4 py-1.5 rounded-xl btn-primary font-semibold">Print</button>
+                    </div>
+                </div>
+                <div id="rc-print" class="bg-white p-8 rounded-2xl border-2 border-slate-800 max-w-3xl mx-auto space-y-5 print-area">
+                    <div class="text-center border-b pb-4">
+                        <h2 class="text-xl font-extrabold text-slate-900">${s.name}</h2>
+                        <p class="text-xs text-slate-500">${s.address} • ${s.phone}</p>
+                        <div class="mt-2 inline-block px-3 py-1 rounded-full bg-slate-900 text-white text-[10px] font-bold uppercase">Student Report Card • ${s.activeSession} • ${s.activeTerm}</div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50 p-3 rounded-xl border">
+                        <div><span class="text-slate-500">Student:</span><br><b>${st.name}</b></div>
+                        <div><span class="text-slate-500">ID No:</span><br><b>${st.admNo}</b></div>
+                        <div><span class="text-slate-500">Class:</span><br><b>${this.getClassName(st.classId)}</b></div>
+                        <div><span class="text-slate-500">Position:</span><br><b class="text-blue-700">${rk.label}</b></div>
+                    </div>
+                    <table class="w-full text-xs border">
+                        <thead class="bg-slate-100 border-b"><tr><th class="p-2 border text-left">Subject</th><th class="p-2 border">CA (30)</th><th class="p-2 border">Exam (70)</th><th class="p-2 border">Total</th><th class="p-2 border">Grade</th><th class="p-2 border">Remark</th></tr></thead>
+                        <tbody>${grades.length ? grades.map(g=>{
+                            const tot = Number(g.ca)+Number(g.exam);
+                            const gr = this.calcGrade(tot);
+                            return `<tr><td class="p-2 border font-semibold">${this.getSubjectName(g.subjectId)}</td><td class="p-2 border text-center">${g.ca}</td><td class="p-2 border text-center">${g.exam}</td><td class="p-2 border text-center font-bold">${tot}%</td><td class="p-2 border text-center"><span class="px-2 py-0.5 rounded-full text-white font-bold" style="background:${gr.color}">${gr.grade}</span></td><td class="p-2 border text-center">${gr.remark}</td></tr>`;
+                        }).join('') : `<tr><td colspan="6" class="p-4 text-center text-slate-500">No grades recorded for this term.</td></tr>`}</tbody>
+                    </table>
+                    <div class="flex justify-between items-center text-xs bg-slate-50 p-3 rounded-xl border">
+                        <span><b>Term Average:</b> <span style="color:${overall.color}" class="font-extrabold">${rk.avg.toFixed(1)}% (${overall.grade} - ${overall.remark})</span></span>
+                        <span><b>Class Rank:</b> ${rk.label}</span>
+                    </div>
+                    ${this.renderSignaturesBlock()}
+                </div>
+            </div>`;
+        },
+
+        /* ==================== STAGE 12: TIMETABLE, EXAMS & CALENDAR ==================== */
+        view_timetable() {
+            const tab = this.scheduleTab || 'daily';
+            return `<div class="space-y-4 text-xs">
+                <div class="bg-white p-4 rounded-2xl border flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="App.scheduleTab='daily';App.navigate('timetable')" class="px-3 py-1.5 rounded-xl font-semibold ${tab==='daily'?'btn-primary':'bg-slate-100'}">Daily Class Schedule</button>
+                        <button onclick="App.scheduleTab='exams';App.navigate('timetable')" class="px-3 py-1.5 rounded-xl font-semibold ${tab==='exams'?'btn-primary':'bg-slate-100'}">Exam Schedule</button>
+                        <button onclick="App.scheduleTab='calendar';App.navigate('timetable')" class="px-3 py-1.5 rounded-xl font-semibold ${tab==='calendar'?'btn-primary':'bg-slate-100'}">School Activities Calendar</button>
+                    </div>
+                    <button onclick="App.openScheduleModal('${tab}')" class="px-4 py-2 rounded-xl btn-primary font-semibold">+ Add ${tab==='daily'?'Class Slot':tab==='exams'?'Exam':'Event'}</button>
+                </div>
+                ${tab==='daily' ? `<div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-left"><thead class="border-b bg-slate-50"><tr><th class="p-3">Day</th><th>Time</th><th>Class</th><th>Subject</th><th>Room</th><th>Action</th></tr></thead><tbody class="divide-y">${this.db.timetable.map(t=>`<tr><td class="p-3 font-bold">${t.day}</td><td>${t.time}</td><td>${this.getClassName(t.classId)}</td><td>${this.getSubjectName(t.subjectId)}</td><td>${t.room||'-'}</td><td><button onclick="App.deleteItem('timetable','${t.id}','slot','timetable')" class="text-red-600 font-semibold">Delete</button></td></tr>`).join('')}</tbody></table></div>`
+                : tab==='exams' ? `<div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-left"><thead class="border-b bg-slate-50"><tr><th class="p-3">Exam</th><th>Date</th><th>Time</th><th>Class</th><th>Room</th><th>Action</th></tr></thead><tbody class="divide-y">${this.db.examSchedules.map(x=>`<tr><td class="p-3 font-bold">${x.title}</td><td>${x.date}</td><td>${x.time}</td><td>${this.getClassName(x.classId)}</td><td>${x.room||'-'}</td><td><button onclick="App.deleteItem('examSchedules','${x.id}','exam','timetable')" class="text-red-600 font-semibold">Delete</button></td></tr>`).join('')}</tbody></table></div>`
+                : `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${this.db.schoolCalendar.map(ev=>`<div class="bg-white p-4 rounded-2xl border space-y-1"><div class="flex justify-between"><span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold text-[10px]">${ev.category}</span><button onclick="App.deleteItem('schoolCalendar','${ev.id}','event','timetable')" class="text-red-600 font-semibold">Delete</button></div><div class="font-bold text-sm">${ev.title}</div><div class="text-slate-500">${ev.date} • ${ev.location}</div><p class="text-slate-600">${ev.description||''}</p></div>`).join('')}</div>`}
+            </div>`;
+        },
+
+        openScheduleModal(tab) {
+            if (tab === 'exams') {
+                this.openModal(`<form onsubmit="App.saveExamSchedule(event)" class="p-6 space-y-3 text-xs">
+                    <h3 class="text-base font-bold">Add Exam Schedule</h3>
+                    <input id="ex-title" required placeholder="Exam Title" class="w-full p-2 border rounded-xl">
+                    <div class="grid grid-cols-2 gap-2"><input id="ex-date" type="date" required class="p-2 border rounded-xl"><input id="ex-time" value="09:00 - 11:00" class="p-2 border rounded-xl"></div>
+                    <div class="grid grid-cols-2 gap-2"><select id="ex-class" class="p-2 border rounded-xl">${this.db.classes.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select><select id="ex-sub" class="p-2 border rounded-xl">${this.db.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+                    <input id="ex-room" placeholder="Room / Hall" class="w-full p-2 border rounded-xl">
+                    <button class="w-full py-2 rounded-xl btn-primary font-semibold">Save Exam</button>
+                </form>`, 'max-w-md');
+            } else if (tab === 'calendar') {
+                this.openModal(`<form onsubmit="App.saveCalendarEvent(event)" class="p-6 space-y-3 text-xs">
+                    <h3 class="text-base font-bold">Add School Activity</h3>
+                    <input id="ev-title" required placeholder="Event Title" class="w-full p-2 border rounded-xl">
+                    <div class="grid grid-cols-2 gap-2"><input id="ev-date" type="date" required class="p-2 border rounded-xl"><select id="ev-cat" class="p-2 border rounded-xl"><option>Meeting</option><option>Sports</option><option>Holiday</option><option>Exam</option></select></div>
+                    <input id="ev-loc" placeholder="Location" class="w-full p-2 border rounded-xl">
+                    <textarea id="ev-desc" rows="2" placeholder="Description" class="w-full p-2 border rounded-xl"></textarea>
+                    <button class="w-full py-2 rounded-xl btn-primary font-semibold">Save Event</button>
+                </form>`, 'max-w-md');
+            } else {
+                this.openModal(`<form onsubmit="App.saveTimetableSlot(event)" class="p-6 space-y-3 text-xs">
+                    <h3 class="text-base font-bold">Add Daily Class Slot</h3>
+                    <div class="grid grid-cols-2 gap-2"><select id="tt-day" class="p-2 border rounded-xl"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select><input id="tt-time" value="08:00 - 09:00" class="p-2 border rounded-xl"></div>
+                    <div class="grid grid-cols-2 gap-2"><select id="tt-class" class="p-2 border rounded-xl">${this.db.classes.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select><select id="tt-sub" class="p-2 border rounded-xl">${this.db.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+                    <input id="tt-room" placeholder="Room" class="w-full p-2 border rounded-xl">
+                    <button class="w-full py-2 rounded-xl btn-primary font-semibold">Save Slot</button>
+                </form>`, 'max-w-md');
+            }
+        },
+        saveTimetableSlot(e) { e.preventDefault(); this.db.timetable.push({ id:'tt'+Date.now(), day:document.getElementById('tt-day').value, time:document.getElementById('tt-time').value.trim(), classId:document.getElementById('tt-class').value, subjectId:document.getElementById('tt-sub').value, room:document.getElementById('tt-room').value.trim() }); this.save(); this.closeModal(); this.navigate('timetable'); this.toast('Class slot added!'); },
+        saveExamSchedule(e) { e.preventDefault(); this.db.examSchedules.push({ id:'ex'+Date.now(), title:document.getElementById('ex-title').value.trim(), date:document.getElementById('ex-date').value, time:document.getElementById('ex-time').value.trim(), classId:document.getElementById('ex-class').value, subjectId:document.getElementById('ex-sub').value, room:document.getElementById('ex-room').value.trim() }); this.save(); this.closeModal(); this.navigate('timetable'); this.toast('Exam scheduled!'); },
+        saveCalendarEvent(e) { e.preventDefault(); this.db.schoolCalendar.push({ id:'ev'+Date.now(), title:document.getElementById('ev-title').value.trim(), date:document.getElementById('ev-date').value, category:document.getElementById('ev-cat').value, location:document.getElementById('ev-loc').value.trim(), description:document.getElementById('ev-desc').value.trim() }); this.save(); this.closeModal(); this.navigate('timetable'); this.toast('Calendar event added!'); },
+
+        renderBirthdayBanner(role) {
+            const todayMD = new Date().toISOString().slice(5, 10);
+            const alerts = [];
+            this.db.students.forEach(s => {
+                if (s.dob && s.dob.slice(5, 10) === todayMD) alerts.push(`🎂 Happy Birthday to student ${s.name} (${this.getClassName(s.classId)})!`);
+            });
+            this.db.teachers.forEach(t => {
+                if (t.dob && t.dob.slice(5, 10) === todayMD) alerts.push(`🎉 Happy Birthday to teacher ${t.name}!`);
+            });
+            if (!alerts.length) return '';
+            return `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex flex-wrap gap-3 items-center">${alerts.map(a=>`<span>${a}</span>`).join(' • ')}</div>`;
+        },
+
+        /* ==================== STAGE 11: FEES & PAYMENTS ==================== */
+        view_fees() {
+            const cur = this.db.schoolSetup.currency;
+            return `<div class="space-y-4 text-xs">
+                <div class="bg-white p-4 rounded-2xl border flex flex-wrap gap-2">
+                    <button onclick="App.financeTab='invoices';App.navigate('fees')" class="px-3 py-1.5 rounded-xl font-semibold ${this.financeTab==='invoices'?'btn-primary':'bg-slate-100'}">Invoices (${this.db.invoices.length})</button>
+                    <button onclick="App.financeTab='receipts';App.navigate('fees')" class="px-3 py-1.5 rounded-xl font-semibold ${this.financeTab==='receipts'?'btn-primary':'bg-slate-100'}">Receipts (${this.db.receipts.length})</button>
+                </div>
+                ${this.financeTab==='invoices' ? `<div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-left"><thead class="border-b bg-slate-50"><tr><th class="p-3">Student</th><th>Title</th><th>Amount</th><th>Paid</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody class="divide-y">${this.db.invoices.map(inv=>{
+                    const st = this.getStudent(inv.studentId);
+                    const bal = Number(inv.amount)-Number(inv.paid);
+                    return `<tr><td class="p-3 font-bold">${st?st.name:'-'}</td><td>${inv.title}</td><td>${cur}${inv.amount}</td><td>${cur}${inv.paid}</td><td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${inv.status==='Paid'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-800'}">${inv.status}</span></td><td class="space-x-2">${bal>0?`<button onclick="App.openPaymentModal('${inv.id}')" class="text-emerald-600 font-semibold">Pay</button>`:''}<button onclick="App.deleteItem('invoices','${inv.id}','invoice','fees')" class="text-red-600 font-semibold">Delete</button></td></tr>`;
+                }).join('')}</tbody></table></div>`
+                : `<div class="bg-white rounded-2xl border overflow-x-auto"><table class="w-full text-left"><thead class="border-b bg-slate-50"><tr><th class="p-3">Receipt #</th><th>Student</th><th>Amount</th><th>Method</th><th>Date</th><th>Share / Delete</th></tr></thead>
+                <tbody class="divide-y">${this.db.receipts.map(rc=>{
+                    const st = this.getStudent(rc.studentId);
+                    return `<tr><td class="p-3 font-bold">${rc.receiptNo}</td><td>${st?st.name:'-'}</td><td class="font-bold text-emerald-700">${cur}${rc.amount}</td><td>${rc.method}</td><td>${rc.date}</td><td class="space-x-2"><button onclick="App.shareReceipt('${rc.id}','whatsapp')" class="text-emerald-600 font-semibold">WhatsApp</button><button onclick="App.shareReceipt('${rc.id}','messenger')" class="text-indigo-600 font-semibold">Messenger</button><button onclick="App.shareReceipt('${rc.id}','sms')" class="text-blue-600 font-semibold">SMS</button><button onclick="App.deleteItem('receipts','${rc.id}','receipt','fees')" class="text-red-600 font-semibold">Delete</button></td></tr>`;
+                }).join('')}</tbody></table></div>`}
+            </div>`;
+        },
+
+        openPaymentModal(invId) {
+            const inv = this.db.invoices.find(x=>x.id===invId); if (!inv) return;
+            const bal = Number(inv.amount)-Number(inv.paid);
+            this.openModal(`<form onsubmit="App.recordPayment(event,'${invId}')" class="p-6 space-y-3 text-xs">
+                <h3 class="text-base font-bold">Record Fee Payment</h3>
+                <p class="text-slate-500">Balance Due: <b>${this.db.schoolSetup.currency}${bal}</b></p>
+                <input id="pay-amt" type="number" required max="${bal}" value="${bal}" class="w-full p-2 border rounded-xl">
+                <select id="pay-method" class="w-full p-2 border rounded-xl"><option>Cash</option><option>Mobile Money</option><option>MTN MoMo</option><option>Orange Money</option><option>Bank Transfer</option><option>Card / Check</option></select>
+                <input id="pay-ref" placeholder="Reference No. (Optional)" class="w-full p-2 border rounded-xl">
+                <button class="w-full py-2 rounded-xl btn-primary font-semibold">Confirm Payment</button>
+            </form>`, 'max-w-sm');
+        },
+
+        recordPayment(e, invId) {
+            e.preventDefault();
+            const inv = this.db.invoices.find(x=>x.id===invId); if (!inv) return;
+            const amt = Number(document.getElementById('pay-amt').value)||0;
+            inv.paid = Number(inv.paid)+amt;
+            inv.status = inv.paid >= inv.amount ? 'Paid' : 'Partial';
+            const rc = { id:'rc'+Date.now(), receiptNo:`RCP-${new Date().getFullYear()}-${String(this.db.receipts.length+1).padStart(3,'0')}`, invoiceId:invId, studentId:inv.studentId, amount:amt, method:document.getElementById('pay-method').value, ref:document.getElementById('pay-ref').value.trim(), date:new Date().toISOString().slice(0,10) };
+            this.db.receipts.unshift(rc);
+            this.save(); this.closeModal(); this.financeTab='receipts'; this.navigate('fees');
+            this.toast(`Payment recorded! Receipt ${rc.receiptNo} generated.`);
+        },
+
+        shareReceipt(rcId, channel) {
+            const rc = this.db.receipts.find(x=>x.id===rcId); if (!rc) return;
+            const st = this.getStudent(rc.studentId);
+            const msg = `${this.db.schoolSetup.name} Receipt ${rc.receiptNo}: Paid ${this.db.schoolSetup.currency}${rc.amount} by ${rc.method} for ${st?st.name:'Student'} on ${rc.date}.`;
+            const phone = (st&&st.phone||'').replace(/[^0-9]/g,'');
+            if (channel==='whatsapp') window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            else if (channel==='messenger') {
+                const ta = document.createElement('textarea'); ta.value = msg; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+                this.toast('Receipt copied for Messenger!', 'info');
+                window.open('https://www.messenger.com', '_blank');
+            }
+            else window.open(`sms:${phone}?body=${encodeURIComponent(msg)}`, '_blank');
+        },
+
+        /* ==================== STAGE 17: APPEARANCE & OUTSIDE LOGIN DESIGNER ==================== */
+        view_appearance() {
+            const s = this.db.schoolSetup;
+            return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+                <div class="bg-white p-5 rounded-2xl border space-y-3">
+                    <h3 class="text-sm font-bold">System Theme & Accent Color</h3>
+                    <div><label class="font-semibold">Primary Accent Color</label><input type="color" value="${s.themeColor}" onchange="App.db.schoolSetup.themeColor=this.value;App.save();App.applyBranding()" class="w-full h-10 mt-1 border rounded-xl p-1"></div>
+                    <div><label class="font-semibold">Font Family</label>
+                        <select onchange="App.db.schoolSetup.fontFamily=this.value;App.save();App.applyBranding()" class="w-full mt-1 p-2 border rounded-xl">
+                            <option value="'Inter', system-ui, sans-serif">Inter (Modern)</option>
+                            <option value="'Poppins', sans-serif">Poppins</option>
+                            <option value="'Roboto', sans-serif">Roboto</option>
+                            <option value="'Merriweather', serif">Merriweather (Classic)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border space-y-3">
+                    <h3 class="text-sm font-bold">Outside Login Screen Designer</h3>
+                    <div><label class="font-semibold">Login Headline</label><input id="out-headline" value="${s.loginHeadline||''}" class="w-full mt-1 p-2 border rounded-xl"></div>
+                    <div><label class="font-semibold">Welcome Description</label><textarea id="out-desc" rows="3" class="w-full mt-1 p-2 border rounded-xl">${s.loginDescription||''}</textarea></div>
+                    <div><label class="font-semibold">Background Gradient Theme</label>
+                        <select id="out-bg" class="w-full mt-1 p-2 border rounded-xl">
+                            <option value="from-slate-900 via-blue-950 to-slate-900">Midnight Blue</option>
+                            <option value="from-slate-900 via-emerald-950 to-slate-900">Forest Emerald</option>
+                            <option value="from-slate-900 via-purple-950 to-slate-900">Royal Purple</option>
+                            <option value="from-slate-900 via-slate-800 to-slate-900">Classic Charcoal</option>
+                        </select>
+                    </div>
+                    <button onclick="App.saveOutsideDesign()" class="w-full py-2 rounded-xl btn-primary font-semibold">Save Outside Login View</button>
+                </div>
+            </div>`;
+        }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>
